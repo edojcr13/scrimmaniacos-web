@@ -5,7 +5,7 @@ import { guardarImagenes } from "@/app/acciones";
 import CampoPersonaje from "@/components/ElegirPersonaje";
 import { buscador, type Personaje } from "@/lib/catalogo";
 import type { Juego } from "@/lib/types";
-import { aCuadrado, adivinar, borrarSubidas, subir } from "./imagen";
+import { aCuadrado, adivinar, borrarSubidas, ladoDe, subir } from "./imagen";
 
 type Item = { id: string; blob: Blob; url: string; nombre: string };
 
@@ -31,7 +31,7 @@ export default function SubirVarias({ juego, personajes, onListo }: { juego: Jue
     const nuevos: Item[] = [];
     for (const a of archivos) {
       try {
-        const blob = await aCuadrado(a);
+        const blob = await aCuadrado(a, ladoDe(juego));
         nuevos.push({ id: `${a.name}-${Date.now()}-${nuevos.length}`, blob, url: URL.createObjectURL(blob), nombre: adivinar(a.name, nombres) });
       } catch { malos.push(a.name); }
     }

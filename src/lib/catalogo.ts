@@ -2,7 +2,7 @@ import { JUEGOS } from "./labels";
 import { HOK } from "./practica/hok";
 import { MLBB } from "./practica/mlbb";
 import { CLASES, type Clase, type DatosMoba, type Heroe } from "./practica/moba";
-import { POKEMON, TIPOS, type Tipo } from "./practica/pokemon";
+import { MEGAS, POKEMON, TIPOS, type Tipo } from "./practica/pokemon";
 import { SUPABASE_URL } from "./supabase/env";
 import type { Juego } from "./types";
 
@@ -25,7 +25,7 @@ export const clave = (n: string) => n.normalize("NFD").replace(/[\u0300-\u036f]/
 export const urlPersonaje = (ruta: string) => `${SUPABASE_URL}/storage/v1/object/public/${BUCKET_PERSONAJES}/${ruta}`;
 
 const deFabrica = (juego: Juego) => (juego === "hok" ? HOK : MLBB);
-export const nombresDeFabrica = (juego: Juego) => (juego === "champions" ? Object.keys(POKEMON) : deFabrica(juego).heroes.map((h) => h.n));
+export const nombresDeFabrica = (juego: Juego) => (juego === "champions" ? [...Object.keys(POKEMON), ...Object.keys(MEGAS)] : deFabrica(juego).heroes.map((h) => h.n));
 
 const textos = (v: unknown) => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string"))] : []);
 
@@ -116,6 +116,12 @@ export function personajesDe(juego: Juego, filas: FilaPersonaje[]): Personaje[] 
     if (f.image && p.has(f.name)) p.get(f.name)!.img = urlPersonaje(f.image);
   }
   return [...p.values()].sort((a, b) => a.n.localeCompare(b.n));
+}
+
+/** Las megaevoluciones de Champions, que llevan su propia imagen. */
+export function megasDe(filas: FilaPersonaje[]): Personaje[] {
+  const img = new Map(filas.filter((f) => f.game === "champions" && f.image).map((f) => [f.name, urlPersonaje(f.image!)]));
+  return Object.entries(MEGAS).map(([n, [t1, t2]]) => ({ n, t1, t2, img: img.get(n) }));
 }
 
 /** Busca por nombre sin importar mayúsculas ni tildes; los nombres escritos a mano también valen. */

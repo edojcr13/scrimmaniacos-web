@@ -13,13 +13,15 @@ export const COLOR_TIPO: Record<string, string> = {
   Roca: "#cdb766", Fantasma: "#a48fd0", Dragón: "#9c82ff", Siniestro: "#a79080", Acero: "#c2c2dc", Hada: "#f7a8d8",
 };
 
-function fondo({ clase, t1, t2 }: Personaje) {
-  if (t1) return `linear-gradient(135deg, ${COLOR_TIPO[t1]} 50%, ${COLOR_TIPO[t2 || t1]} 50%)`;
+function fondo({ clase, t1 }: Personaje) {
+  if (t1) return "#0a0a0c";
   return clase ? CLASES[clase].color : "#d4d4d8";
 }
 
-/** Imagen de referencia del personaje o, si no tiene, sus iniciales sobre el color de su clase o sus tipos. */
+/** Imagen de referencia del personaje o, si es un héroe sin imagen, sus iniciales sobre el color de su clase. */
 export function Distintivo({ p, size = 32 }: { p: Personaje; size?: number }) {
+  // Los Pokémon reservan el espacio de su imagen oficial: sin ella, el marco queda vacío.
+  if (p.t1 && !p.img) return <span aria-hidden className="inline-block shrink-0 rounded-lg border border-borde bg-fondo" style={{ width: size, height: size }} />;
   return (
     <span
       aria-hidden

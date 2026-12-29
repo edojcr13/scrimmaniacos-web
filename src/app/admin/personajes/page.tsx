@@ -3,7 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getViewer } from "@/lib/supabase/server";
 import { getCruces, getFilasPersonajes } from "@/lib/supabase/personajes";
-import { datosMoba, nombresDeFabrica, personajesDe } from "@/lib/catalogo";
+import { datosMoba, megasDe, nombresDeFabrica, personajesDe } from "@/lib/catalogo";
 import { JUEGOS, LISTA_JUEGOS, esJuego } from "@/lib/labels";
 import type { Completo } from "./Editor";
 import Panel from "./Panel";
@@ -22,7 +22,7 @@ export default async function PersonajesPage({ searchParams }: { searchParams: P
   const fabrica = new Set(nombresDeFabrica(juego));
   const cambiados = new Set(filas.filter((f) => f.data).map((f) => f.name));
   const heroes = juego === "champions" ? null : new Map(datosMoba(juego, filas, cruces.datos).heroes.map((h) => [h.n, h]));
-  const lista: Completo[] = personajesDe(juego, filas).map((p) => {
+  const lista: Completo[] = [...personajesDe(juego, filas), ...(juego === "champions" ? megasDe(filas) : [])].map((p) => {
     const h = heroes?.get(p.n);
     return {
       ...p, agregado: !fabrica.has(p.n), cambiado: cambiados.has(p.n),

@@ -7,6 +7,8 @@ import { BUCKET_AVATAR } from "@/lib/avatar";
 import { BUCKET_PERSONAJES, clave, limpiarHeroe, limpiarPokemon, nombresDeFabrica, type Cruces } from "@/lib/catalogo";
 import { Espera, cruceRone, heroesRone } from "@/lib/rone";
 import { getCruces, getFilasPersonajes } from "@/lib/supabase/personajes";
+import { CLASES_DATO, limpiarEdicion, type Clase } from "@/lib/champions/ediciones";
+import { ORIGINAL } from "@/lib/champions/servidor";
 import { BUCKET, CUADROS } from "@/lib/cuadros";
 import { JUEGOS, MAX_HEROES, esJuego } from "@/lib/labels";
 import type { Juego } from "@/lib/types";
@@ -672,4 +674,22 @@ export async function traerCruces(lote: HeroeRone[]): Promise<{ hechos: number; 
   if (fallo) return { hechos, error: fallo, esperar: true };
   revalidatePath("/mlbb/practica");
   return { hechos };
+}
+
+// ---------------------------------------------------------------------
+// Datos de Pokémon Champions
+// ---------------------------------------------------------------------
+
+/** Guarda una corrección sobre los datos del juego; con null vuelve a los originales. */
+export async function guardarDatoChampions(clase: Clase, id: string, datos: object | null): Promise<{ error?: string }> {
+  if (!Object.hasOwn(CLASES_DATO, clase)) return { error: "Ese dato no existe." };
+  const nombre = clase === "pokemon" ? [...ORIGINAL.pokemon, ...ORIGINAL.megas].find((p) => p.id === id)?.n
+    : ({ movimiento: ORIGINAL.movimientos, habilidad: ORIGINAL.habilidades, objeto: ORIGINAL.objetos } as Record<string, Record<string, { n: string }>>)[clase][id]?.n;
+  if (!nombre) return { error: "Ese dato no existe." };
+  const limpio = datos && limpiarEdicion(clase, datos as Record<string, unknown>, ORIGINAL);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_champions_edit", { p_kind: clase, p_id: id, p_name: nombre, p_data: limpio && Object.keys(limpio).length ? limpio : null });
+  if (error) return { error: mensaje(error) };
+  revalidatePath("/champions", "layout");
+  return {};
 }

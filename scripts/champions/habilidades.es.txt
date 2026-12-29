@@ -1,0 +1,228 @@
+overgrow|Con 1/3 o menos de PS, sus ataques Planta pegan 1,5 veces más.
+chlorophyll|Con sol, dobla su Velocidad.
+blaze|Con 1/3 o menos de PS, sus ataques Fuego pegan 1,5 veces más.
+solarpower|Con sol, su Ataque Especial sube 1,5 veces, pero pierde 1/8 de PS por turno.
+torrent|Con 1/3 o menos de PS, sus ataques Agua pegan 1,5 veces más.
+raindish|Con lluvia, recupera 1/16 de PS por turno.
+swarm|Con 1/3 o menos de PS, sus ataques Bicho pegan 1,5 veces más.
+sniper|Sus golpes críticos pegan 1,5 veces más de lo normal.
+keeneye|No le pueden bajar la Precisión e ignora la Evasión del rival.
+tangledfeet|Dobla su Evasión mientras está confuso.
+bigpecks|No le pueden bajar la Defensa.
+intimidate|Al entrar, baja 1 nivel el Ataque de los rivales.
+shedskin|33 % de curar su problema de estado al final de cada turno.
+unnerve|Los rivales no pueden comer bayas.
+static|30 % de paralizar a quien lo toca.
+lightningrod|Atrae los ataques Eléctricos, es inmune a ellos y sube 1 nivel su Ataque Especial.
+surgesurfer|En Campo Eléctrico, dobla su Velocidad.
+cutecharm|30 % de enamorar a quien lo toca, si es del sexo opuesto.
+magicguard|Solo los ataques directos le quitan PS.
+unaware|Ignora las mejoras del rival al atacar y al recibir daño.
+flashfire|Es inmune a Fuego y, si lo recibe, sus ataques Fuego pegan 1,5 veces más.
+drought|Al entrar, invoca sol.
+snowcloak|Con nieve, sube su Evasión.
+snowwarning|Al entrar, invoca nieve.
+competitive|Si un rival le baja una característica, sube 2 niveles su Ataque Especial.
+frisk|Al entrar, revela los objetos rivales.
+effectspore|30 % de envenenar, paralizar o dormir a quien lo toca.
+limber|No puede ser paralizado.
+technician|Sus movimientos de potencia 60 o menos pegan 1,5 veces más.
+furcoat|Dobla su Defensa.
+rattled|Sube 1 nivel la Velocidad al recibir Bicho, Siniestro, Fantasma o Intimidación.
+justified|Sube 1 nivel el Ataque al recibir un ataque Siniestro.
+rockhead|No recibe daño de retroceso.
+synchronize|Contagia la quemadura, el veneno o la parálisis a quien se la causó.
+innerfocus|No retrocede y es inmune a Intimidación.
+guts|Con un problema de estado, su Ataque sube 1,5 veces e ignora la quemadura.
+noguard|Ningún movimiento suyo ni contra él puede fallar.
+steadfast|Si retrocede, sube 1 nivel la Velocidad.
+gluttony|Come sus bayas al llegar a la mitad de los PS.
+oblivious|Es inmune al enamoramiento, a Mofa y a Intimidación.
+owntempo|No puede confundirse y es inmune a Intimidación.
+regenerator|Recupera 1/3 de los PS al cambiar.
+quickdraw|30 % de atacar primero dentro de su prioridad.
+defiant|Si un rival le baja una característica, sube 2 niveles su Ataque.
+cursedbody|30 % de anular el movimiento que lo golpeó.
+earlybird|Se despierta el doble de rápido.
+scrappy|Sus ataques Normal y Lucha golpean a Fantasma. Inmune a Intimidación.
+illuminate|No le pueden bajar la Precisión e ignora la Evasión del rival.
+naturalcure|Cura su problema de estado al cambiar.
+analytic|Pega 1,3 veces más si es el último en moverse.
+soundproof|Es inmune a los movimientos de sonido.
+filter|Recibe 3/4 del daño de los ataques muy eficaces.
+hypercutter|No le pueden bajar el Ataque.
+moldbreaker|Sus movimientos ignoran las habilidades del rival.
+moxie|Sube 1 nivel el Ataque cada vez que derrota a un rival.
+angerpoint|Si recibe un golpe crítico, sube su Ataque al máximo.
+sheerforce|Sus ataques con efecto secundario pegan 1,3 veces más, pero pierden el efecto.
+cudchew|Vuelve a usar la baya que comió al final del turno siguiente.
+imposter|Al entrar, se transforma en el rival que tiene enfrente.
+waterabsorb|Es inmune a Agua y recupera 1/4 de PS si lo recibe.
+hydration|Con lluvia, cura su problema de estado cada turno.
+voltabsorb|Es inmune a Eléctrico y recupera 1/4 de PS si lo recibe.
+quickfeet|Con un problema de estado, su Velocidad sube 1,5 veces.
+pressure|Los movimientos rivales contra él gastan 1 PP más.
+immunity|No puede ser envenenado.
+thickfat|Reduce a la mitad el daño de Fuego y Hielo.
+multiscale|Con los PS al máximo, recibe la mitad del daño.
+leafguard|Con sol, no puede sufrir problemas de estado.
+insomnia|No puede dormirse.
+plus|Su Ataque Especial sube 1,5 veces si un aliado tiene Más o Menos.
+hugepower|Dobla su Ataque.
+sapsipper|Es inmune a Planta y sube 1 nivel su Ataque si lo recibe.
+damp|Nadie puede usar movimientos explosivos.
+drizzle|Al entrar, invoca lluvia.
+magicbounce|Devuelve la mayoría de los movimientos de estado.
+curiousmedicine|Al entrar, borra las subidas y bajadas de sus aliados.
+sturdy|Con los PS al máximo, aguanta cualquier golpe con 1 PS.
+overcoat|Es inmune a los polvos y al daño de la tormenta de arena.
+poisonpoint|30 % de envenenar a quien lo toca.
+swiftswim|Con lluvia, dobla su Velocidad.
+lightmetal|Pesa la mitad.
+weakarmor|Al recibir un golpe físico, baja 1 nivel la Defensa y sube 2 la Velocidad.
+sandstream|Al entrar, invoca tormenta de arena.
+unburden|Dobla su Velocidad cuando pierde o gasta su objeto.
+speedboost|Sube 1 nivel la Velocidad al final de cada turno.
+trace|Al entrar, copia la habilidad de un rival.
+telepathy|No recibe daño de los ataques de sus aliados.
+stall|Se mueve el último dentro de su prioridad.
+prankster|Sus movimientos de estado ganan prioridad +1. No afectan a los rivales Siniestro.
+heavymetal|Pesa el doble.
+purepower|Dobla su Ataque.
+minus|Su Ataque Especial sube 1,5 veces si un aliado tiene Más o Menos.
+liquidooze|Quien le drena PS los pierde en vez de ganarlos.
+stickyhold|No le pueden quitar el objeto.
+roughskin|Quien lo toca pierde 1/8 de PS.
+magmaarmor|No puede ser congelado.
+solidrock|Recibe 3/4 del daño de los ataques muy eficaces.
+whitesmoke|Los rivales no pueden bajarle características.
+shellarmor|No puede recibir golpes críticos.
+levitate|Es inmune a los ataques Tierra.
+cloudnine|Anula los efectos del clima mientras está en el campo.
+toxicboost|Envenenado, sus ataques físicos pegan 1,5 veces más.
+infiltrator|Ignora sustitutos y pantallas rivales.
+marvelscale|Con un problema de estado, su Defensa sube 1,5 veces.
+forecast|Cambia de tipo según el clima.
+colorchange|Adopta el tipo del ataque que recibe.
+protean|Una vez por entrada, adopta el tipo del movimiento que usa.
+superluck|Sube 1 nivel su probabilidad de crítico.
+icebody|Con nieve, recupera 1/16 de PS por turno.
+moody|Cada turno sube 2 niveles una característica al azar y baja 1 otra.
+clearbody|Los rivales no pueden bajarle características.
+ironfist|Sus puñetazos pegan 1,2 veces más.
+reckless|Sus ataques con retroceso pegan 1,2 veces más.
+rivalry|Pega 1,25 veces más a los de su sexo y menos a los del opuesto.
+klutz|Su objeto no tiene efecto.
+sandveil|Con tormenta de arena, sube su Evasión y no recibe su daño.
+sandforce|Con tormenta de arena, sus ataques Tierra, Roca y Acero pegan 1,3 veces más.
+anticipation|Al entrar, avisa si un rival tiene un ataque muy eficaz o fulminante.
+dryskin|Inmune a Agua: cura 1/4 de PS. Se cura con lluvia, pero sufre más con Fuego y sol.
+poisontouch|Sus ataques de contacto tienen 30 % de envenenar.
+pickpocket|Si no lleva objeto, roba el de quien lo toca.
+poisonheal|Envenenado, recupera 1/8 de PS por turno en vez de perderlos.
+adaptability|Sus ataques del mismo tipo pegan 2 veces más en lugar de 1,5.
+download|Al entrar, sube 1 nivel Ataque o Ataque Especial según la defensa más baja del rival.
+sharpness|Sus movimientos cortantes pegan 1,5 veces más.
+flamebody|30 % de quemar a quien lo toca.
+slowstart|Durante 5 turnos, su Ataque y su Velocidad se reducen a la mitad.
+contrary|Las subidas de características le bajan y las bajadas le suben.
+forewarn|Al entrar, revela el movimiento más potente de los rivales.
+sandrush|Con tormenta de arena, dobla su Velocidad.
+healer|50 % de curar el estado de su aliado cada turno.
+mummy|Quien lo toca pasa a tener Momia.
+stench|Sus ataques ganan 10 % de hacer retroceder.
+aftermath|Quien lo derrota con un ataque de contacto pierde 1/4 de PS.
+illusion|Aparece con el aspecto del último del equipo hasta recibir daño.
+motordrive|Es inmune a Eléctrico y sube 1 nivel su Velocidad si lo recibe.
+slushrush|Con nieve, dobla su Velocidad.
+mimicry|Cambia de tipo según el campo activo.
+bulletproof|Es inmune a bombas y proyectiles.
+magician|Si no lleva objeto, roba el del rival al que golpea.
+battlebond|Una vez por combate, al derrotar a un rival sube 1 nivel Ataque, Ataque Especial y Velocidad.
+pickup|Si no lleva objeto, recoge uno usado ese turno.
+cheekpouch|Recupera además 1/3 de los PS al comer una baya.
+galewings|Con los PS al máximo, sus movimientos Volador ganan prioridad +1.
+shielddust|No le afectan los efectos secundarios de los ataques.
+compoundeyes|Sus movimientos aciertan 1,3 veces más.
+friendguard|Sus aliados reciben 3/4 del daño.
+flowerveil|Protege a los aliados Planta de estados y bajadas de características.
+symbiosis|Pasa su objeto al aliado que gasta el suyo.
+grasspelt|En Campo de Hierba, su Defensa sube 1,5 veces.
+stancechange|Aegislash pasa a Forma Filo al atacar y a Forma Escudo con Escudo Real.
+aromaveil|Protege al equipo de Mofa, Otra Vez, Anulación y similares.
+sweetveil|Ni él ni sus aliados pueden dormirse.
+suctioncups|No lo pueden obligar a cambiar.
+toughclaws|Sus ataques de contacto pegan 1,3 veces más.
+megalauncher|Sus movimientos de pulso pegan 1,5 veces más.
+strongjaw|Sus mordiscos pegan 1,5 veces más.
+refrigerate|Sus ataques Normal pasan a ser Hielo y pegan 1,2 veces más.
+pixilate|Sus ataques Normal pasan a ser Hada y pegan 1,2 veces más.
+gooey|Quien lo toca pierde 1 nivel de Velocidad.
+harvest|50 % de recuperar su baya cada turno; siempre con sol.
+longreach|Sus ataques no hacen contacto.
+liquidvoice|Sus movimientos de sonido pasan a ser Agua.
+skilllink|Sus ataques de varios golpes dan siempre el máximo.
+vitalspirit|No puede dormirse.
+merciless|Siempre da golpe crítico a un rival envenenado.
+stamina|Sube 1 nivel la Defensa cada vez que recibe un golpe.
+waterbubble|Sus ataques Agua pegan el doble, recibe la mitad de Fuego y no puede ser quemado.
+corrosion|Puede envenenar a cualquiera, incluso Acero y Veneno.
+queenlymajesty|Los rivales no pueden usar prioridad contra su equipo.
+receiver|Copia la habilidad del aliado que se debilita.
+emergencyexit|Cambia al quedar con la mitad de los PS o menos.
+disguise|El primer golpe no le hace daño; solo pierde 1/8 de PS.
+berserk|Sube 1 nivel el Ataque Especial al bajar de la mitad de los PS.
+grassysurge|Al entrar, pone Campo de Hierba.
+libero|Una vez por entrada, adopta el tipo del movimiento que usa.
+mirrorarmor|Devuelve las bajadas de características a quien las causa.
+runaway|Siempre puede cambiar, aunque intenten atraparlo.
+stakeout|Pega el doble a un rival que acaba de entrar.
+ripen|Dobla el efecto de sus bayas.
+hustle|Su Ataque sube 1,5 veces, pero sus ataques físicos fallan más.
+sandspit|Al recibir un golpe, invoca tormenta de arena.
+punkrock|Sus movimientos de sonido pegan 1,3 veces más y recibe la mitad de ellos.
+battlearmor|No puede recibir golpes críticos.
+steelyspirit|Los ataques Acero de su equipo pegan 1,5 veces más.
+screencleaner|Al entrar, elimina las pantallas de ambos lados.
+wanderingspirit|Intercambia la habilidad con quien lo toca.
+electricsurge|Al entrar, pone Campo Eléctrico.
+psychicsurge|Al entrar, pone Campo Psíquico.
+hungerswitch|Morpeko cambia de forma al final de cada turno.
+transistor|Sus ataques Eléctricos pegan 1,3 veces más.
+dragonsmaw|Sus ataques Dragón pegan 1,5 veces más.
+seedsower|Al recibir un golpe, pone Campo de Hierba.
+purifyingsalt|No sufre problemas de estado y recibe la mitad de Fantasma.
+electromorphosis|Al recibir un golpe, su próximo ataque Eléctrico pega el doble.
+guarddog|Intimidación le sube el Ataque y no lo pueden obligar a cambiar.
+opportunist|Copia las subidas de características del rival.
+zerotohero|Palafin pasa a su Forma Heroica al cambiar.
+eartheater|Es inmune a Tierra y recupera 1/4 de PS si lo recibe.
+toxicdebris|Al recibir un golpe físico, deja Púas Tóxicas en el lado rival.
+fluffy|Recibe la mitad de los ataques de contacto y el doble de Fuego.
+costar|Al entrar, copia las mejoras de su aliado.
+waterveil|No puede ser quemado.
+commander|Si su aliado es Dondozo, se mete en su boca y le sube 2 niveles todas las características.
+stormdrain|Atrae los ataques Agua, es inmune a ellos y sube 1 nivel su Ataque Especial.
+armortail|Los rivales no pueden usar prioridad contra su equipo.
+supremeoverlord|Pega 10 % más por cada compañero caído, hasta 5.
+thermalexchange|Sube 1 nivel el Ataque al recibir Fuego y no puede ser quemado.
+goodasgold|Es inmune a los movimientos de estado.
+hospitality|Al entrar, cura 1/4 de PS a su aliado.
+heatproof|Recibe la mitad del daño de Fuego y de las quemaduras.
+stalwart|Nadie puede desviar sus ataques.
+supersweetsyrup|Una vez por combate, al entrar baja 1 nivel la Evasión de los rivales.
+innardsout|Quien lo derrota pierde los PS que le quedaban.
+shadowtag|Los rivales no pueden cambiar.
+parentalbond|Ataca dos veces; el segundo golpe hace 1/4 del daño.
+aerilate|Sus ataques Normal pasan a ser Volador y pegan 1,2 veces más.
+megasol|Sus movimientos funcionan como si hubiera sol.
+dragonize|Sus ataques Normal pasan a ser Dragón y pegan 1,2 veces más.
+auraguard|Recibe la mitad del daño de los ataques de contacto.
+watercompaction|Sube 2 niveles la Defensa al recibir un ataque Agua.
+piercingdrill|Sus ataques de contacto atraviesan Protección con 1/4 del daño.
+eelevate|Es inmune a Tierra y sube 1 nivel su mejor característica al derrotar a un rival.
+unseenfist|Sus ataques de contacto atraviesan Protección con 1/4 del daño.
+firemane|Sus ataques Fuego pegan 1,5 veces más.
+fairyaura|Los ataques Hada de todos pegan 1,33 veces más.
+spicyspray|Quema a quien lo golpea.
+specialorder|Al entrar, sube 1 nivel su Ataque Especial.

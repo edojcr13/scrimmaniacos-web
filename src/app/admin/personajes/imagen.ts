@@ -2,15 +2,16 @@ import { BUCKET_PERSONAJES, clave } from "@/lib/catalogo";
 import { createClient } from "@/lib/supabase/client";
 import type { Juego } from "@/lib/types";
 
-export const LADO = 192;
+/** Lado de la imagen guardada. Las fichas de Pokémon la muestran grande. */
+export const ladoDe = (juego: Juego) => (juego === "champions" ? 400 : 192);
 
 /** Recorta sola la imagen en un cuadrado: al centro, o más arriba si es alta, donde suele estar la cara. */
-export async function aCuadrado(archivo: Blob): Promise<Blob> {
+export async function aCuadrado(archivo: Blob, tam: number): Promise<Blob> {
   const m = await createImageBitmap(archivo);
   const lado = Math.min(m.width, m.height);
   const c = document.createElement("canvas");
-  c.width = c.height = LADO;
-  c.getContext("2d")!.drawImage(m, (m.width - lado) / 2, (m.height - lado) * 0.15, lado, lado, 0, 0, LADO, LADO);
+  c.width = c.height = tam;
+  c.getContext("2d")!.drawImage(m, (m.width - lado) / 2, (m.height - lado) * 0.15, lado, lado, 0, 0, tam, tam);
   m.close();
   const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/webp", 0.88));
   if (!blob) throw new Error("Tu navegador no pudo preparar la imagen.");

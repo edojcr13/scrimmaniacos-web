@@ -1,0 +1,266 @@
+curse|Si es de tipo Fantasma, pierde la mitad de sus PS y maldice al rival. Si no, baja 1 nivel su Velocidad y sube 1 su Ataque y su Defensa.
+endure|Resiste con al menos 1 PS todos los golpes de este turno.
+facade|Potencia doble si el usuario está quemado, envenenado o paralizado.
+frenzyplant|El usuario no puede moverse el turno siguiente.
+gigaimpact|El usuario no puede moverse el turno siguiente.
+grassknot|Pega más fuerte cuanto más pesa el objetivo.
+grassyglide|En Campo de Hierba gana prioridad +1.
+grassyterrain|Pone Campo de Hierba 5 turnos: potencia los ataques Planta y cura 1/16 de PS por turno a quien toca el suelo.
+growth|Sube 1 nivel el Ataque y el Ataque Especial; 2 niveles con sol.
+helpinghand|El movimiento de un aliado pega 1,5 veces más este turno.
+hyperbeam|El usuario no puede moverse el turno siguiente.
+ingrain|Recupera 1/16 de PS por turno, pero queda fijo en el campo.
+knockoff|Pega 1,5 veces más si el objetivo lleva objeto, y se lo quita.
+leechseed|Cada turno quita 1/8 de PS al objetivo y se los da al usuario.
+lightscreen|Reduce el daño especial al equipo durante 5 turnos.
+outrage|Dura 2 o 3 turnos y luego confunde al usuario.
+petaldance|Dura 2 o 3 turnos y luego confunde al usuario.
+protect|Protege al usuario de casi todo este turno. Falla más si se repite.
+rest|Duerme 2 turnos y recupera todos los PS y el estado.
+round|Potencia doble si otro usó Canon antes en el turno.
+sleeptalk|Solo dormido: usa al azar otro de sus movimientos.
+snore|Solo dormido. 30 % de hacer retroceder.
+solarbeam|Carga un turno y ataca al siguiente. Con sol ataca de inmediato.
+stompingtantrum|Potencia doble si su último movimiento falló.
+substitute|Gasta 1/4 de sus PS para crear un sustituto que recibe los golpes.
+synthesis|Recupera la mitad de los PS; más con sol y menos con otro clima.
+terrainpulse|En un campo activo dobla su potencia y cambia de tipo según el campo.
+venoshock|Potencia doble si el objetivo está envenenado.
+weatherball|Con clima activo dobla su potencia y cambia de tipo.
+worryseed|Cambia la habilidad del objetivo por Insomnio.
+acrobatics|Potencia doble si el usuario no lleva objeto.
+beatup|Da un golpe por cada miembro sano del equipo.
+bellydrum|Pierde la mitad de los PS y sube el Ataque al máximo.
+blastburn|El usuario no puede moverse el turno siguiente.
+brickbreak|Rompe Reflejo, Pantalla de Luz y Velo Aurora.
+counter|Devuelve el doble del daño físico recibido este turno.
+dig|Se esconde bajo tierra un turno y ataca al siguiente.
+dragoncheer|Sube la probabilidad de crítico de los aliados: 1 nivel, o 2 si son Dragón.
+firespin|Atrapa al objetivo de 4 a 5 turnos y le quita 1/8 de PS por turno.
+fling|Lanza su objeto; la potencia depende de cuál sea.
+fly|Sube al aire un turno y ataca al siguiente.
+focuspunch|Falla si el usuario recibe daño antes de golpear.
+heatcrash|Pega más fuerte cuanto más pesa el usuario frente al objetivo.
+hurricane|30 % de confundir. Con lluvia no falla.
+roost|Recupera la mitad de los PS. Pierde el tipo Volador hasta acabar el turno.
+temperflare|Potencia doble si su último movimiento falló.
+aquaring|Recupera 1/16 de PS cada turno.
+avalanche|Potencia doble si el objetivo lo dañó antes en el turno.
+blizzard|10 % de congelar. Con nieve no falla.
+bodypress|Usa la Defensa del usuario en lugar de su Ataque.
+dive|Se sumerge un turno y ataca al siguiente.
+fakeout|Hace retroceder siempre. Solo sirve el primer turno en el campo.
+flail|Pega más fuerte cuantos menos PS tiene el usuario.
+gyroball|Pega más fuerte cuanto más lento es el usuario que el objetivo.
+haze|Borra todas las subidas y bajadas de características del campo.
+hydrocannon|El usuario no puede moverse el turno siguiente.
+icespinner|Elimina el campo activo.
+mirrorcoat|Devuelve el doble del daño especial recibido este turno.
+rapidspin|Sube 1 nivel la Velocidad y quita trampas, Drenadoras y ataduras de su lado.
+smackdown|Derriba al objetivo: los ataques Tierra pasan a afectarle.
+waterspout|Pierde potencia a medida que bajan los PS del usuario.
+whirlpool|Atrapa al objetivo de 4 a 5 turnos y le quita 1/8 de PS por turno.
+yawn|El objetivo se duerme al final del turno siguiente si no cambia.
+assurance|Potencia doble si el objetivo ya recibió daño este turno.
+attract|Enamora a un objetivo del sexo opuesto, que a veces no podrá atacar.
+batonpass|Cambia y pasa sus mejoras al que entra.
+bugbite|Se come la baya del objetivo y usa su efecto.
+endeavor|Iguala los PS del objetivo a los del usuario.
+fellstinger|Si derrota al objetivo, sube 3 niveles el Ataque.
+focusenergy|Sube 2 niveles la probabilidad de crítico.
+payback|Potencia doble si el usuario se mueve después del objetivo.
+pollenpuff|Si se usa en un aliado, le cura la mitad de los PS.
+thief|Roba el objeto del objetivo si el usuario no lleva ninguno.
+throatchop|El objetivo no puede usar movimientos de sonido durante 2 turnos.
+toxicspikes|Envenena al que entra tocando el suelo; con dos capas, gravemente.
+skyattack|Carga un turno y ataca al siguiente. 30 % de hacer retroceder y más probabilidad de crítico.
+tailwind|Dobla la Velocidad del equipo durante 4 turnos.
+uproar|Dura 3 turnos e impide que cualquiera se duerma.
+belch|Solo funciona después de haber comido una baya.
+gastroacid|Anula la habilidad del objetivo.
+lashout|Potencia doble si al usuario le bajaron una característica este turno.
+painsplit|Suma los PS de ambos y los reparte por igual.
+psychicfangs|Rompe Reflejo, Pantalla de Luz y Velo Aurora.
+spite|Quita 4 PP al último movimiento del objetivo.
+spitup|Pega más fuerte según las veces que usó Reserva.
+stockpile|Sube 1 nivel la Defensa y la Defensa Especial. Máximo 3 veces.
+suckerpunch|Falla si el objetivo no va a atacar ese turno.
+swallow|Cura según las veces que usó Reserva.
+switcheroo|Intercambia su objeto con el del objetivo.
+wrap|Atrapa al objetivo de 4 a 5 turnos y le quita 1/8 de PS por turno.
+alluringvoice|Confunde al objetivo si subió alguna característica este turno.
+charge|Sube 1 nivel la Defensa Especial y dobla su próximo ataque Eléctrico.
+electricterrain|Pone Campo Eléctrico 5 turnos: potencia los ataques Eléctricos e impide dormir a quien toca el suelo.
+electroball|Pega más fuerte cuanto más rápido es el usuario que el objetivo.
+encore|Obliga al objetivo a repetir su último movimiento 3 turnos.
+reflect|Reduce el daño físico al equipo durante 5 turnos.
+reversal|Pega más fuerte cuantos menos PS tiene el usuario.
+risingvoltage|Potencia doble si el objetivo toca el suelo en Campo Eléctrico.
+sweetkiss|Confunde al objetivo.
+thunder|30 % de paralizar. Con lluvia no falla.
+upperhand|Hace retroceder. Solo funciona si el objetivo va a usar un ataque con prioridad.
+wish|Al final del turno siguiente cura la mitad de los PS del usuario a quien ocupe su lugar.
+expandingforce|En Campo Psíquico pega 1,5 veces más y golpea a todos los rivales.
+magicroom|Durante 5 turnos ningún objeto tiene efecto.
+psychicnoise|El objetivo no puede curarse durante 2 turnos.
+psychicterrain|Pone Campo Psíquico 5 turnos: potencia los ataques Psíquicos y bloquea la prioridad contra quien toca el suelo.
+psyshock|Es especial, pero golpea contra la Defensa del objetivo.
+skillswap|Intercambia la habilidad con el objetivo.
+speedswap|Intercambia la Velocidad con el objetivo.
+storedpower|Suma 20 de potencia por cada subida de característica del usuario.
+afteryou|El objetivo se mueve justo después del usuario.
+bounce|Salta un turno y ataca al siguiente. 30 % de paralizar.
+copycat|Repite el último movimiento usado en el combate.
+followme|Atrae hacia sí los ataques rivales de este turno.
+futuresight|Golpea dos turnos después de usarse.
+gravity|Durante 5 turnos todos tocan el suelo y los movimientos aciertan 1,67 veces más.
+healingwish|El usuario se debilita y cura por completo al que entra.
+healpulse|Cura la mitad de los PS del objetivo.
+imprison|Los rivales no pueden usar los movimientos que el usuario conoce.
+meteorbeam|Carga un turno subiendo 1 nivel el Ataque Especial y golpea al siguiente.
+mistyexplosion|El usuario se debilita. En Campo de Niebla pega 1,5 veces más.
+mistyterrain|Pone Campo de Niebla 5 turnos: evita problemas de estado y reduce el daño Dragón a quien toca el suelo.
+moonlight|Recupera la mitad de los PS; más con sol y menos con otro clima.
+psychup|Copia las subidas y bajadas del objetivo.
+safeguard|Protege al equipo de los problemas de estado durante 5 turnos.
+stealthrock|Daña al rival que entra según su debilidad a Roca.
+triattack|20 % de quemar, congelar o paralizar.
+trick|Intercambia su objeto con el del objetivo.
+wonderroom|Durante 5 turnos se intercambian Defensa y Defensa Especial de todos.
+burningjealousy|Quema al objetivo si subió alguna característica este turno.
+confuseray|Confunde al objetivo.
+disable|El objetivo no puede usar su último movimiento durante 4 turnos.
+foulplay|Usa el Ataque del objetivo para calcular el daño.
+hex|Potencia doble si el objetivo tiene un problema de estado.
+powerswap|Intercambia con el objetivo las mejoras de Ataque y Ataque Especial.
+auroraveil|Solo con nieve: reduce todo el daño al equipo durante 5 turnos.
+freezedry|Es muy eficaz contra Agua.
+tripleaxel|Da 3 golpes, cada uno más fuerte. Cada golpe puede fallar.
+covet|Roba el objeto del objetivo si el usuario no lleva ninguno.
+lastresort|Falla si no ha usado antes todos sus otros movimientos.
+perishsong|Todos los que están en el campo se debilitan en 3 turnos si no cambian.
+steelroller|Falla si no hay un campo activo, y lo elimina.
+taunt|El objetivo solo puede usar ataques durante 3 turnos.
+corrosivegas|Quita el objeto a todos los que están alrededor.
+solarblade|Carga un turno y ataca al siguiente. Con sol ataca de inmediato.
+strengthsap|Recupera tantos PS como el Ataque del objetivo y se lo baja 1 nivel.
+teeterdance|Confunde a todos los que están alrededor.
+flatter|Confunde al objetivo, pero le sube 1 nivel el Ataque Especial.
+partingshot|Baja 1 nivel el Ataque y el Ataque Especial del objetivo, y cambia.
+quash|Obliga al objetivo a moverse el último este turno.
+burnup|El usuario pierde el tipo Fuego. Solo funciona si lo tiene.
+morningsun|Recupera la mitad de los PS; más con sol y menos con otro clima.
+ragingfury|Dura 2 o 3 turnos y luego confunde al usuario.
+thrash|Dura 2 o 3 turnos y luego confunde al usuario.
+allyswitch|Cambia de posición con su aliado. Repetirlo puede fallar.
+guardsplit|Promedia la Defensa y la Defensa Especial con el objetivo.
+guardswap|Intercambia con el objetivo las mejoras de Defensa y Defensa Especial.
+roleplay|Copia la habilidad del objetivo.
+trickroom|Durante 5 turnos los más lentos se mueven primero.
+detect|Protege al usuario de casi todo este turno. Falla más si se repite.
+heavyslam|Pega más fuerte cuanto más pesa el usuario frente al objetivo.
+lowkick|Pega más fuerte cuanto más pesa el objetivo.
+quickguard|Protege al equipo de los movimientos con prioridad este turno.
+wideguard|Protege al equipo de los movimientos que golpean a varios este turno.
+clearsmog|Borra las subidas y bajadas del objetivo.
+block|El objetivo no puede cambiar.
+shellsidearm|20 % de envenenar. Se vuelve físico si así pega más.
+finalgambit|El usuario se debilita y quita al objetivo los PS que le quedaban.
+firstimpression|Solo sirve el primer turno en el campo.
+simplebeam|Cambia la habilidad del objetivo por Simple.
+destinybond|Si un rival lo derrota antes de su próximo movimiento, también cae.
+meanlook|El objetivo no puede cambiar.
+phantomforce|Desaparece un turno y ataca al siguiente, atravesando Protección.
+poltergeist|Falla si el objetivo no lleva objeto.
+reflecttype|Copia los tipos del objetivo.
+minimize|Sube 2 niveles la Evasión.
+powersplit|Promedia el Ataque y el Ataque Especial con el objetivo.
+recycle|Recupera el último objeto que usó.
+torment|El objetivo no puede repetir el mismo movimiento dos veces seguidas.
+bind|Atrapa al objetivo de 4 a 5 turnos y le quita 1/8 de PS por turno.
+guillotine|Si acierta, debilita de un golpe.
+hardpress|Pega más fuerte cuantos más PS tiene el objetivo.
+ragingbull|Rompe las pantallas. El tipo depende de la forma de Tauros.
+swagger|Confunde al objetivo, pero le sube 2 niveles el Ataque.
+transform|Se convierte en el objetivo y copia sus tipos, movimientos y habilidad.
+fissure|Si acierta, debilita de un golpe.
+supercellslam|Si falla, el usuario pierde la mitad de sus PS.
+eruption|Pierde potencia a medida que bajan los PS del usuario.
+infernalparade|30 % de quemar. Potencia doble si el objetivo ya tiene un problema de estado.
+infestation|Atrapa al objetivo de 4 a 5 turnos y le quita 1/8 de PS por turno.
+ragepowder|Atrae hacia sí los ataques rivales de este turno. No afecta al tipo Planta.
+stickyweb|Baja 1 nivel la Velocidad del rival que entra tocando el suelo.
+magneticflux|Sube 1 nivel la Defensa y la Defensa Especial de los aliados con Más o Menos.
+soak|Convierte al objetivo en tipo Agua.
+chillyreception|Invoca nieve y cambia.
+eeriespell|Quita 3 PP al último movimiento del objetivo.
+magnetrise|Durante 5 turnos es inmune a Tierra.
+powertrick|Intercambia su Ataque y su Defensa.
+sandtomb|Atrapa al objetivo de 4 a 5 turnos y le quita 1/8 de PS por turno.
+spikes|Daña al rival que entra tocando el suelo. Hasta 3 capas.
+steelbeam|El usuario pierde la mitad de sus PS.
+acupressure|Sube 2 niveles una característica al azar del usuario o de un aliado.
+barbbarrage|50 % de envenenar. Potencia doble si el objetivo ya lo está.
+defog|Baja 1 nivel la Evasión del objetivo y limpia trampas, pantallas y campos.
+comeuppance|Devuelve 1,5 veces el último daño recibido este turno.
+superfang|Quita la mitad de los PS que le quedan al objetivo.
+shedtail|Gasta la mitad de los PS para dejar un sustituto al que entra.
+highjumpkick|Si falla, el usuario pierde la mitad de sus PS.
+metalburst|Devuelve 1,5 veces el último daño recibido este turno.
+axekick|30 % de confundir. Si falla, el usuario pierde la mitad de sus PS.
+stuffcheeks|Se come su baya y sube 2 niveles la Defensa.
+pluck|Se come la baya del objetivo y usa su efecto.
+powertrip|Suma 20 de potencia por cada subida de característica del usuario.
+healbell|Cura los problemas de estado de todo el equipo.
+sheercold|Si acierta, debilita de un golpe. No afecta al tipo Hielo.
+lockon|Su próximo movimiento no puede fallar.
+entrainment|Da su propia habilidad al objetivo.
+horndrill|Si acierta, debilita de un golpe.
+rockwrecker|El usuario no puede moverse el turno siguiente.
+conversion|Adopta el tipo de su primer movimiento.
+conversion2|Adopta un tipo que resista el último movimiento del objetivo.
+magmastorm|Atrapa al objetivo de 4 a 5 turnos y le quita 1/8 de PS por turno.
+crushgrip|Pega más fuerte cuantos más PS tiene el objetivo.
+ceaselessedge|Deja una capa de Púas en el lado rival.
+snaptrap|Atrapa al objetivo de 4 a 5 turnos y le quita 1/8 de PS por turno.
+spikyshield|Protege este turno. Quien lo toca pierde 1/8 de PS.
+watershuriken|Da de 2 a 5 golpes.
+kingsshield|Protege de los ataques este turno. Quien lo toca pierde 1 nivel de Ataque.
+topsyturvy|Invierte las subidas y bajadas del objetivo.
+electrify|El movimiento del objetivo pasa a ser Eléctrico este turno.
+flyingpress|Su eficacia combina los tipos Lucha y Volador.
+fairylock|Nadie puede cambiar el turno siguiente.
+forestscurse|Añade el tipo Planta al objetivo.
+trickortreat|Añade el tipo Fantasma al objetivo.
+spiritshackle|El objetivo no puede cambiar.
+sparklingaria|Cura las quemaduras del objetivo.
+beakblast|Quema a quien lo toque antes de que ataque.
+banefulbunker|Protege este turno. Envenena a quien lo toca.
+instruct|El objetivo repite de inmediato su último movimiento.
+clangoroussoul|Pierde un tercio de los PS y sube 1 nivel todas sus características.
+courtchange|Intercambia con el rival las trampas, pantallas y efectos de cada lado.
+gravapple|Baja 1 nivel la Defensa del objetivo. Con Gravedad pega 1,5 veces más.
+octolock|El objetivo no puede cambiar y cada turno pierde 1 nivel de Defensa y Defensa Especial.
+teatime|Todos los que están en el campo se comen su baya.
+magicpowder|Convierte al objetivo en tipo Psíquico.
+meteorassault|El usuario no puede moverse el turno siguiente.
+noretreat|Sube 1 nivel todas sus características, pero ya no puede cambiar.
+aurawheel|Sube 1 nivel la Velocidad. Es Eléctrico o Siniestro según la forma de Morpeko.
+thundercage|Atrapa al objetivo de 4 a 5 turnos y le quita 1/8 de PS por turno.
+dragonenergy|Pierde potencia a medida que bajan los PS del usuario.
+stoneaxe|Deja Trampa Rocas en el lado rival.
+lastrespects|Suma 50 de potencia por cada vez que cayó un compañero.
+direclaw|30 % de envenenar, paralizar o dormir.
+doubleshock|El usuario pierde el tipo Eléctrico. Solo funciona si lo tiene.
+revivalblessing|Revive a un compañero debilitado con la mitad de los PS.
+tidyup|Sube 1 nivel el Ataque y la Velocidad, y limpia trampas y sustitutos.
+saltcure|Quita 1/16 de PS cada turno; 1/8 si el objetivo es Agua o Acero.
+jawlock|Ni el usuario ni el objetivo pueden cambiar.
+doodle|El usuario y su aliado copian la habilidad del objetivo.
+mortalspin|Envenena a los rivales y quita trampas, Drenadoras y ataduras de su lado.
+orderup|Si se comió a un Tatsugiri, sube una característica según su forma.
+ragefist|Suma 50 de potencia por cada golpe recibido. Máximo 6.
+glaiverush|Hasta su próximo turno recibe el doble de daño y nada le falla.
+electroshot|Sube 1 nivel el Ataque Especial y golpea al turno siguiente. Con lluvia, de inmediato.
+ficklebeam|30 % de doblar su potencia.
+syrupbomb|Baja 1 nivel la Velocidad del objetivo cada turno durante 3 turnos.

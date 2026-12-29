@@ -4,9 +4,9 @@ import { redirect } from "next/navigation";
 import { createClient, getViewer } from "@/lib/supabase/server";
 import { actualizarPerfil } from "@/app/acciones";
 import SubmitButton from "@/components/SubmitButton";
-import Avatar from "@/components/Avatar";
 import { JUEGOS, LISTA_JUEGOS, PAISES } from "@/lib/labels";
 import type { Juego, PlayerContact } from "@/lib/types";
+import EditorFoto from "./EditorFoto";
 
 export const metadata: Metadata = { title: "Mi perfil" };
 
@@ -24,13 +24,10 @@ export default async function PerfilPage() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <div className="mb-6 flex items-center gap-4">
-        <Avatar src={p.avatar_url} nombre={p.display_name} size={64} />
-        <div>
-          <h1 className="titulo">Mi perfil</h1>
-          <Link href={`/jugadores/${p.id}`} className="text-sm text-acento hover:underline">Ver mi perfil público</Link>
-        </div>
-      </div>
+      <EditorFoto userId={viewer.user.id} src={p.avatar_url} nombre={p.display_name}>
+        <h1 className="titulo">Mi perfil</h1>
+        <Link href={`/jugadores/${p.id}`} className="text-sm text-acento hover:underline">Ver mi perfil público</Link>
+      </EditorFoto>
 
       <section className="mb-8">
         <h2 className="font-semibold">Mis juegos</h2>

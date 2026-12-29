@@ -1,7 +1,9 @@
+import { urlAvatar } from "@/lib/avatar";
+
 export default function Avatar({ src, nombre, size = 40 }: { src: string | null; nombre: string; size?: number }) {
   if (src) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt="" width={size} height={size} referrerPolicy="no-referrer" className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />;
+    return <img src={urlAvatar(src)} alt="" width={size} height={size} referrerPolicy="no-referrer" className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />;
   }
   return (
     <span

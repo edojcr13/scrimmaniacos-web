@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getViewer } from "@/lib/supabase/server";
-import { getFilasPersonajes } from "@/lib/supabase/personajes";
+import { getCruces, getFilasPersonajes } from "@/lib/supabase/personajes";
 import { datosMoba, nombresDeFabrica, personajesDe } from "@/lib/catalogo";
 import { JUEGOS, LISTA_JUEGOS, esJuego } from "@/lib/labels";
 import type { Completo } from "./Editor";
 import Panel from "./Panel";
+import TraerCruces from "./TraerCruces";
 
 export const metadata: Metadata = { title: "Personajes" };
+/** Traer los cruces consulta un servicio externo y puede tardar. */
+export const maxDuration = 60;
 
 export default async function PersonajesPage({ searchParams }: { searchParams: Promise<{ juego?: string }> }) {
   const { juego: pedido } = await searchParams;
@@ -17,10 +20,10 @@ export default async function PersonajesPage({ searchParams }: { searchParams: P
   if (!viewer) redirect("/login?next=/admin/personajes");
   if (!viewer.profile.is_admin && !viewer.profile.is_designer) redirect("/?error=" + encodeURIComponent("Esta sección es solo para la administración."));
 
-  const filas = await getFilasPersonajes(juego);
+  const [filas, cruces] = await Promise.all([getFilasPersonajes(juego), getCruces(juego)]);
   const fabrica = new Set(nombresDeFabrica(juego));
   const cambiados = new Set(filas.filter((f) => f.data).map((f) => f.name));
-  const heroes = juego === "champions" ? null : new Map(datosMoba(juego, filas).heroes.map((h) => [h.n, h]));
+  const heroes = juego === "champions" ? null : new Map(datosMoba(juego, filas, cruces.datos).heroes.map((h) => [h.n, h]));
   const lista: Completo[] = personajesDe(juego, filas).map((p) => {
     const h = heroes?.get(p.n);
     return {
@@ -42,6 +45,7 @@ export default async function PersonajesPage({ searchParams }: { searchParams: P
           <Link key={j} href={`/admin/personajes?juego=${j}`} aria-current={j === juego ? "page" : undefined} className="rounded-lg bg-white/5 px-4 py-2 text-sm font-semibold text-suave hover:text-texto aria-[current=page]:bg-acento aria-[current=page]:text-black">{JUEGOS[j].corto}</Link>
         ))}
       </nav>
+      {juego === "mlbb" && <TraerCruces ultima={cruces.fecha} faltan={nombresDeFabrica("mlbb").filter((n) => !cruces.datos[n]).length} />}
       <Panel key={juego} juego={juego} lista={lista} />
     </div>
   );

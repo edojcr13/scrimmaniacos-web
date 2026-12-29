@@ -17,6 +17,10 @@ export type DatosPokemon = { t1: Tipo; t2: Tipo | "" };
 /** Fila de characters: lo que la administración cambió sobre la lista de fábrica. */
 export type FilaPersonaje = { game: Juego; name: string; image: string | null; data: Record<string, unknown> | null };
 
+/** Quién castiga a un héroe y a quién castiga él, según estadísticas de partidas. */
+export type Cruce = { por: string[]; contra: string[]; t?: string };
+export type Cruces = Record<string, Cruce>;
+
 export const clave = (n: string) => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 export const urlPersonaje = (ruta: string) => `${SUPABASE_URL}/storage/v1/object/public/${BUCKET_PERSONAJES}/${ruta}`;
 
@@ -48,10 +52,32 @@ export function limpiarPokemon(v: Record<string, unknown>): DatosPokemon {
   return { t1, t2: es(v.t2) && v.t2 !== t1 ? v.t2 : "" };
 }
 
-/** Datos de práctica de un MOBA con los cambios de la administración. */
-export function datosMoba(juego: Juego, filas: FilaPersonaje[]): DatosMoba {
+/** Cambia los cruces de fábrica por los de las estadísticas en los héroes que las tienen. */
+function aplicarCruces(h: Map<string, Heroe>, cruces: Cruces) {
+  const con = Object.entries(cruces).filter(([n]) => h.has(n));
+  const nuevos = new Set(con.map(([n]) => n));
+  for (const x of h.values()) {
+    x.por = nuevos.has(x.n) ? [] : x.por.filter((n) => !nuevos.has(n));
+    x.contra = nuevos.has(x.n) ? [] : x.contra.filter((n) => !nuevos.has(n));
+  }
+  const enlazar = (gana: string, pierde: string) => {
+    const g = h.get(gana), p = h.get(pierde);
+    if (!g || !p || g === p) return;
+    if (!g.contra.includes(pierde)) g.contra.push(pierde);
+    if (!p.por.includes(gana)) p.por.push(gana);
+  };
+  for (const [n, c] of con) { textos(c.por).forEach((x) => enlazar(x, n)); textos(c.contra).forEach((x) => enlazar(n, x)); }
+  // Si dos estadísticas se contradicen, el cruce no cuenta para nadie.
+  const choque = [...h.values()].flatMap((x) => x.por.filter((n) => x.contra.includes(n)).map((n) => [x, n] as const));
+  for (const [x, n] of choque) { x.por = x.por.filter((y) => y !== n); x.contra = x.contra.filter((y) => y !== n); }
+}
+
+/** Datos de práctica de un MOBA con las estadísticas y los cambios de la administración. */
+export function datosMoba(juego: Juego, filas: FilaPersonaje[], cruces: Cruces = {}): DatosMoba {
   const base = deFabrica(juego);
   const h = new Map<string, Heroe>(base.heroes.map((x) => [x.n, { ...x, por: [...x.por], contra: [...x.contra] }]));
+  const hayCruces = Object.keys(cruces).length > 0;
+  if (hayCruces) aplicarCruces(h, cruces);
   const propias = filas.filter((f) => f.game === juego);
   const cambiados = propias.filter((f) => f.data);
   for (const f of cambiados) {
@@ -71,7 +97,13 @@ export function datosMoba(juego: Juego, filas: FilaPersonaje[]): DatosMoba {
     x.contra = x.contra.filter((n) => h.has(n) && n !== x.n);
   }
   for (const f of propias) if (f.image && h.has(f.name)) h.get(f.name)!.img = urlPersonaje(f.image);
-  return { ...base, heroes: [...h.values()].sort((a, b) => a.n.localeCompare(b.n)) };
+  return {
+    ...base, heroes: [...h.values()].sort((a, b) => a.n.localeCompare(b.n)),
+    ...(hayCruces && {
+      notas: [base.notas[0], "Los counters salen de partidas de Mítico de los últimos 7 días: muestran contra quién sube o baja más la victoria de cada héroe. Datos del juego © Moonton. El tipo de daño, la primera línea, el control y el color de clase son clasificación propia."],
+      fuentes: [...base.fuentes, { texto: "Rone Arena API", url: "https://arena.rone.dev" }],
+    }),
+  };
 }
 
 /** Lista para reconocer y elegir personajes de un juego. */

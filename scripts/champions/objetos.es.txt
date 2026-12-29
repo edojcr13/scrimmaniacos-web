@@ -1,0 +1,57 @@
+ejectbutton|Si recibe un golpe, cambia de inmediato. Un solo uso.
+leek|Sube 2 niveles el crítico de Farfetch'd y Sirfetch'd.
+adrenalineorb|Sube 1 nivel la Velocidad si sufre Intimidación. Un solo uso.
+airballoon|Inmune a Tierra hasta recibir un golpe.
+aspearberry|Cura la congelación. Un solo uso.
+assaultvest|Sube 1,5 veces la Defensa Especial, pero solo permite ataques.
+bigroot|Recupera 1,3 veces más PS al drenar.
+bindingband|Sus ataques que atrapan quitan 1/6 de PS por turno.
+brightpowder|Los ataques contra el portador aciertan 10 % menos.
+cheriberry|Cura la parálisis. Un solo uso.
+chestoberry|Despierta al portador. Un solo uso.
+choiceband|Sube 1,5 veces el Ataque, pero solo permite usar un movimiento.
+choicescarf|Sube 1,5 veces la Velocidad, pero solo permite usar un movimiento.
+choicespecs|Sube 1,5 veces el Ataque Especial, pero solo permite usar un movimiento.
+damprock|Su Danza Lluvia dura 8 turnos.
+electricseed|Sube 1 nivel la Defensa en Campo Eléctrico. Un solo uso.
+expertbelt|Sus ataques muy eficaces pegan 1,2 veces más.
+flameorb|Quema al portador al final del turno.
+focusband|10 % de aguantar con 1 PS un golpe mortal.
+focussash|Con los PS al máximo, aguanta con 1 PS un golpe mortal. Un solo uso.
+grassyseed|Sube 1 nivel la Defensa en Campo de Hierba. Un solo uso.
+heatrock|Su Día Soleado dura 8 turnos.
+icyrock|Su Paisaje Nevado dura 8 turnos.
+ironball|Reduce la Velocidad a la mitad y hace que Tierra le afecte.
+kingsrock|Sus ataques ganan 10 % de hacer retroceder.
+leftovers|Recupera 1/16 de PS cada turno.
+leppaberry|Devuelve 10 PP a un movimiento agotado. Un solo uso.
+lifeorb|Pega 1,3 veces más, pero pierde 1/10 de PS por ataque.
+lightball|Dobla el Ataque y el Ataque Especial de Pikachu.
+lightclay|Sus pantallas duran 8 turnos.
+lumberry|Cura cualquier problema de estado o confusión. Un solo uso.
+mentalherb|Cura Mofa, Otra Vez, Anulación, enamoramiento y similares. Un solo uso.
+metronome|Pega más fuerte al repetir el mismo movimiento, hasta el doble.
+mirrorherb|Copia las subidas de características del rival. Un solo uso.
+mistyseed|Sube 1 nivel la Defensa Especial en Campo de Niebla. Un solo uso.
+muscleband|Sus ataques físicos pegan 1,1 veces más.
+normalgem|Su primer ataque Normal pega 1,3 veces más. Un solo uso.
+oranberry|Recupera 10 PS al bajar de la mitad. Un solo uso.
+pechaberry|Cura el veneno. Un solo uso.
+persimberry|Cura la confusión. Un solo uso.
+psychicseed|Sube 1 nivel la Defensa Especial en Campo Psíquico. Un solo uso.
+quickclaw|20 % de moverse primero dentro de su prioridad.
+rawstberry|Cura la quemadura. Un solo uso.
+redcard|Si recibe un golpe, obliga al atacante a cambiar. Un solo uso.
+rockyhelmet|Quien lo toca pierde 1/6 de PS.
+scopelens|Sube 1 nivel la probabilidad de crítico.
+shedshell|Siempre puede cambiar.
+shellbell|Recupera 1/8 del daño que hace.
+sitrusberry|Recupera 1/4 de PS al bajar de la mitad. Un solo uso.
+smoothrock|Su Tormenta de Arena dura 8 turnos.
+terrainextender|Los campos que pone duran 8 turnos.
+toxicorb|Envenena gravemente al portador al final del turno.
+weaknesspolicy|Al recibir un golpe muy eficaz, sube 2 niveles Ataque y Ataque Especial. Un solo uso.
+whiteherb|Restaura las características bajadas. Un solo uso.
+widelens|Sus movimientos aciertan 1,1 veces más.
+wiseglasses|Sus ataques especiales pegan 1,1 veces más.
+zoomlens|Acierta 1,2 veces más si se mueve después del objetivo.

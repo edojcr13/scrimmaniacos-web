@@ -67,6 +67,7 @@ export const SECCIONES = [
   { ruta: "scrims", texto: "Scrims" },
   { ruta: "equipos", texto: "Equipos" },
   { ruta: "jugadores", texto: "Jugadores" },
+  { ruta: "fichas", texto: "Fichas", solo: "champions" },
   { ruta: "practica", texto: "Práctica" },
   { ruta: "ranking", texto: "Ranking" },
 ] as const;

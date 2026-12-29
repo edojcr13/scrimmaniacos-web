@@ -11,7 +11,7 @@ export default function MarcoJuego({ juego, activo, children }: { juego: Juego; 
     <div data-juego={juego}>
       <nav aria-label={JUEGOS[juego].nombre} className="-mt-8 mb-8 flex gap-6 overflow-x-auto border-b border-borde">
         <EnlaceActivo href={`/${juego}`} exacto className={`${pestana} text-acento`}>{JUEGOS[juego].corto}</EnlaceActivo>
-        {SECCIONES.map((s) => (
+        {SECCIONES.filter((s) => !("solo" in s) || s.solo === juego).map((s) => (
           <EnlaceActivo key={s.ruta} href={`/${juego}/${s.ruta}`} activo={activo ? activo === s.ruta : undefined} className={pestana}>
             {s.texto}
           </EnlaceActivo>

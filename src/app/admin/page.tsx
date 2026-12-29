@@ -29,6 +29,7 @@ export default async function AdminPage() {
         <div className="flex flex-wrap gap-3">
           {(viewer.profile.is_owner || viewer.profile.is_designer) && <Link href="/admin/apariencia" className="btn-secundario">Apariencia</Link>}
           <Link href="/admin/personajes" className="btn-secundario">Personajes</Link>
+          <Link href="/admin/champions" className="btn-secundario">Datos de Champions</Link>
           <Link href="/admin/staff" className="btn-secundario">Staff y registro</Link>
           <Link href="/torneos/nuevo" className="btn-primario">Crear torneo</Link>
         </div>

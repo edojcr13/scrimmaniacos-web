@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { borrarPersonaje, guardarDatosPersonaje, guardarImagenes } from "@/app/acciones";
 import { VentanaPersonajes } from "@/components/ElegirPersonaje";
@@ -10,7 +11,7 @@ import { JUEGOS } from "@/lib/labels";
 import { CLASES, type Clase } from "@/lib/practica/moba";
 import { TIPOS, type Tipo } from "@/lib/practica/pokemon";
 import type { Juego } from "@/lib/types";
-import { LADO, borrarSubidas, subir } from "./imagen";
+import { ladoDe, borrarSubidas, subir } from "./imagen";
 
 export type Completo = Personaje & { heroe?: DatosHeroe; pokemon?: DatosPokemon; agregado: boolean; cambiado: boolean };
 
@@ -114,7 +115,7 @@ export default function Editor({ juego, personaje, personajes, onCerrar, onListo
 
         {foto ? (
           <Recorte
-            key={`${foto.width}x${foto.height}`} foto={foto} lado={LADO} tipo="image/webp" ocupado={false} onCancelar={() => setFoto(null)} onError={setError}
+            key={`${foto.width}x${foto.height}`} foto={foto} lado={ladoDe(juego)} tipo="image/webp" ocupado={false} onCancelar={() => setFoto(null)} onError={setError}
             onGuardar={(blob) => { setNueva({ blob, url: URL.createObjectURL(blob) }); setFoto(null); }}
           />
         ) : (
@@ -134,7 +135,9 @@ export default function Editor({ juego, personaje, personajes, onCerrar, onListo
               <div><label className="label" htmlFor="nombre">Nombre</label><input id="nombre" className="input" maxLength={40} value={nombre} onChange={(e) => setNombre(e.target.value)} /></div>
             )}
 
-            {esPokemon ? (
+            {esPokemon && personaje && !personaje.agregado ? (
+              <p className="text-sm text-suave">Sus tipos, estadísticas, habilidades y movimientos se editan en <Link href={`/admin/champions?q=${encodeURIComponent(personaje.n)}`} className="text-acento hover:underline">Datos de Champions</Link>.</p>
+            ) : esPokemon ? (
               <div className="grid grid-cols-2 gap-4">
                 <div><label className="label" htmlFor="t1">Primer tipo</label>
                   <select id="t1" className="input" value={p.t1} onChange={(e) => setP({ ...p, t1: e.target.value as Tipo })}>{TIPOS.map((t) => <option key={t}>{t}</option>)}</select></div>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, Orbitron, Rajdhani } from "next/font/google";
+import Link from "next/link";
 import { Suspense } from "react";
 import Nav from "@/components/Nav";
 import Flash from "@/components/Flash";
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <p className="mb-2 text-sm text-texto">© {new Date().getFullYear()} Scrim Maniacos, <span className="text-acento">batalla por la gloria</span></p>
           Scrim Maniacos es un sitio de fans de Latinoamérica, sin afiliación con los creadores de Pokémon Champions,
           Honor of Kings ni Mobile Legends: Bang Bang.
+          <p className="mt-2"><Link href="/privacidad" className="underline hover:text-texto">Política de privacidad</Link></p>
         </footer>
       </body>
     </html>

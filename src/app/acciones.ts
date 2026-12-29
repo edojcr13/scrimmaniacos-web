@@ -4,9 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient, getViewer } from "@/lib/supabase/server";
 import { BUCKET_AVATAR } from "@/lib/avatar";
-import { BUCKET_PERSONAJES, clave, limpiarHeroe, limpiarPokemon, nombresDeFabrica, type Cruces } from "@/lib/catalogo";
-import { Espera, cruceRone, heroesRone } from "@/lib/rone";
-import { getCruces, getFilasPersonajes } from "@/lib/supabase/personajes";
+import { BUCKET_PERSONAJES, clave, limpiarHeroe, limpiarPokemon, nombresDeFabrica } from "@/lib/catalogo";
 import { BUCKET, CUADROS } from "@/lib/cuadros";
 import { JUEGOS, MAX_HEROES, esJuego } from "@/lib/labels";
 import type { Juego } from "@/lib/types";
@@ -617,59 +615,4 @@ export async function borrarPersonaje(juego: string, nombre: string): Promise<{ 
   await borrarImagenes([...antes.values()]);
   revalidatePath("/", "layout");
   return {};
-}
-
-// ---------------------------------------------------------------------
-// Cruces de Mobile Legends
-// ---------------------------------------------------------------------
-
-type HeroeRone = { id: number; nombre: string };
-const simple = (s: string) => clave(s).replace(/[^a-z0-9]/g, "");
-
-/** Relaciona el número de cada héroe en el servicio con su nombre en la web. */
-async function nombresRone(): Promise<HeroeRone[]> {
-  const [lista, filas] = await Promise.all([heroesRone(), getFilasPersonajes("mlbb")]);
-  const nuestros = new Map([...nombresDeFabrica("mlbb"), ...filas.map((f) => f.name)].map((n) => [simple(n), n]));
-  return lista.flatMap(({ id, nombre }) => { const n = nuestros.get(simple(nombre)); return n ? [{ id, nombre: n }] : []; });
-}
-
-async function puedeEditarPersonajes() {
-  const viewer = await getViewer();
-  return !!viewer && (viewer.profile.is_admin || viewer.profile.is_designer);
-}
-
-/** Héroes cuyos cruces faltan o tienen más de 20 horas. */
-export async function crucesPendientes(): Promise<{ pendientes: HeroeRone[]; error?: string }> {
-  if (!(await puedeEditarPersonajes())) return { pendientes: [], error: "No tienes permiso para editar personajes." };
-  try {
-    const [lista, actuales] = await Promise.all([nombresRone(), getCruces("mlbb")]);
-    const viejo = Date.now() - 20 * 3600 * 1000;
-    return { pendientes: lista.filter((h) => { const t = actuales.datos[h.nombre]?.t; return !t || Date.parse(t) < viejo; }) };
-  } catch (e) {
-    return { pendientes: [], error: e instanceof Espera ? e.message : "No se pudo leer la lista de héroes." };
-  }
-}
-
-export async function traerCruces(lote: HeroeRone[]): Promise<{ hechos: number; error?: string; esperar?: boolean }> {
-  if (!(await puedeEditarPersonajes())) return { hechos: 0, error: "No tienes permiso para editar personajes." };
-  const datos: Cruces = {};
-  let fallo: string | undefined;
-  try {
-    const lista = new Map((await nombresRone()).map((h) => [h.id, h.nombre]));
-    for (const { id } of lote.slice(0, 8)) {
-      const nombre = lista.get(id);
-      if (nombre) datos[nombre] = { ...(await cruceRone(id, (x) => lista.get(x))), t: new Date().toISOString() };
-    }
-  } catch (e) {
-    fallo = e instanceof Espera ? e.message : "Llegó una respuesta que no se pudo leer.";
-  }
-  const hechos = Object.keys(datos).length;
-  if (hechos) {
-    const supabase = await createClient();
-    const { error } = await supabase.rpc("merge_matchups", { p_game: "mlbb", p_data: datos });
-    if (error) return { hechos: 0, error: mensaje(error) };
-  }
-  if (fallo) return { hechos, error: fallo, esperar: true };
-  revalidatePath("/mlbb/practica");
-  return { hechos };
 }

@@ -5,7 +5,8 @@ import { createClient, getViewer } from "@/lib/supabase/server";
 import { eliminarFicha, guardarFicha } from "@/app/acciones";
 import SubmitButton from "@/components/SubmitButton";
 import BloquesFicha, { type Bloque } from "./BloquesFicha";
-import { PERSONAJES } from "@/lib/personajes";
+import { personajesDe } from "@/lib/catalogo";
+import { getFilasPersonajes } from "@/lib/supabase/personajes";
 import { JUEGOS, MAX_HEROES, esJuego } from "@/lib/labels";
 import type { Ambito, PlayerContact, PlayerGame, PlayerHero } from "@/lib/types";
 
@@ -19,9 +20,10 @@ export default async function FichaPage({ params }: { params: Promise<{ juego: s
   const { nombre, roles, idEtiqueta, personajes } = JUEGOS[juego];
 
   const supabase = await createClient();
-  const [{ data }, { data: contacto }] = await Promise.all([
+  const [{ data }, { data: contacto }, filas] = await Promise.all([
     supabase.from("player_games").select("*, player_heroes(scope, hero, matches, win_rate, position)").eq("user_id", viewer.user.id).eq("game", juego).maybeSingle(),
     supabase.from("player_contacts").select("*").eq("user_id", viewer.user.id).maybeSingle(),
+    getFilasPersonajes(juego),
   ]);
   const ficha = data as unknown as (PlayerGame & { player_heroes: PlayerHero[] }) | null;
   const txt = (v: number | null | undefined) => (v === null || v === undefined ? "" : String(Number(v)));
@@ -62,7 +64,7 @@ export default async function FichaPage({ params }: { params: Promise<{ juego: s
           </div>
         </div>
 
-        <BloquesFicha inicial={{ temporada: bloque("temporada"), general: bloque("general") }} personajes={personajes} sugerencias={PERSONAJES[juego]} />
+        <BloquesFicha inicial={{ temporada: bloque("temporada"), general: bloque("general") }} personajes={personajes} lista={personajesDe(juego, filas)} />
 
         <label className="flex cursor-pointer items-center gap-3 font-semibold">
           <input type="checkbox" name="looking_for_team" defaultChecked={ficha?.looking_for_team} className="size-5 accent-acento" />

@@ -74,7 +74,7 @@ export default async function AparienciaPage({ searchParams }: { searchParams: P
           Los GIF y videos pueden pesar hasta {MAX_MB} MB, y los videos durar hasta {MAX_SEGUNDOS} segundos; se repiten y van sin sonido.
           Un MP4 pesa mucho menos que un GIF y se ve mejor.
         </p>
-        <p className="mt-2 text-sm text-suave">Sube arte propio o que tengas permiso de usar.</p>
+        <p className="mt-2 text-sm text-suave">Sube arte propio o que tengas permiso de usar. Las imágenes de héroes y Pokémon van en <Link href="/admin/personajes" className="text-acento hover:underline">Personajes</Link>.</p>
       </div>
 
       {GRUPOS.map((g) => (
@@ -92,7 +92,7 @@ export default async function AparienciaPage({ searchParams }: { searchParams: P
       {esDueno && (
         <section className="max-w-3xl">
           <h2 className="titulo">Quién puede cambiar las imágenes</h2>
-          <p className="mt-1 mb-4 text-sm text-suave">Tú siempre puedes. Este permiso es aparte del de staff: quien lo tenga solo entra a esta página. Primero debe haber entrado a la web.</p>
+          <p className="mt-1 mb-4 text-sm text-suave">Tú siempre puedes. Este permiso es aparte del de staff: quien lo tenga solo entra a esta página y a Personajes. Primero debe haber entrado a la web.</p>
           {con.length > 0 && <ul className="card mb-4 divide-y divide-borde">{con.map((p) => fila(p, false))}</ul>}
           <form className="mb-4 flex gap-3">
             <input name="q" defaultValue={q} required className="input" placeholder="Nombre o usuario" aria-label="Nombre o usuario" />

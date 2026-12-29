@@ -4,8 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient, getViewer } from "@/lib/supabase/server";
 import { BUCKET_AVATAR } from "@/lib/avatar";
+import { BUCKET_PERSONAJES, clave, limpiarHeroe, limpiarPokemon, nombresDeFabrica } from "@/lib/catalogo";
 import { BUCKET, CUADROS } from "@/lib/cuadros";
 import { JUEGOS, MAX_HEROES, esJuego } from "@/lib/labels";
+import type { Juego } from "@/lib/types";
 
 // ---------------------------------------------------------------------
 // Utilidades
@@ -542,4 +544,75 @@ export async function quitarFotoDe(fd: FormData) {
   await borrarFotos(id, null);
   revalidatePath("/", "layout");
   volver(`/jugadores/${id}`, "ok", "Se quitó la foto.");
+}
+
+// ---------------------------------------------------------------------
+// Personajes
+// ---------------------------------------------------------------------
+
+const NOMBRE_VALIDO = /^[\p{L}\p{N}][\p{L}\p{N} .'’&():♀♂-]{1,39}$/u;
+
+async function imagenesDe(juego: Juego, nombres: string[]): Promise<Map<string, string>> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("characters").select("name, image").eq("game", juego).in("name", nombres);
+  return new Map(((data ?? []) as { name: string; image: string | null }[]).flatMap((f) => (f.image ? [[f.name, f.image] as const] : [])));
+}
+
+async function borrarImagenes(rutas: string[]) {
+  if (!rutas.length) return;
+  const supabase = await createClient();
+  await supabase.storage.from(BUCKET_PERSONAJES).remove(rutas);
+}
+
+/** Guarda los datos de un personaje; con null vuelve a los de fábrica. */
+export async function guardarDatosPersonaje(juego: string, nombre: string, datos: object | null, nuevo: boolean): Promise<{ error?: string }> {
+  if (!esJuego(juego)) return { error: "Ese juego no existe." };
+  const n = nombre.trim();
+  if (!NOMBRE_VALIDO.test(n)) return { error: "El nombre debe tener de 2 a 40 letras o números." };
+  const supabase = await createClient();
+  if (nuevo) {
+    const { data } = await supabase.from("characters").select("name").eq("game", juego);
+    const hay = [...nombresDeFabrica(juego), ...((data ?? []) as { name: string }[]).map((f) => f.name)];
+    const igual = hay.find((x) => clave(x) === clave(n));
+    if (igual) return { error: `${igual} ya está en la lista. Búscalo y edítalo.` };
+  }
+  const v = datos as Record<string, unknown> | null;
+  const { error } = await supabase.rpc("set_character_data", {
+    p_game: juego, p_name: n, p_data: v && (juego === "champions" ? limpiarPokemon(v) : limpiarHeroe(juego, v)),
+  });
+  if (error) return { error: mensaje(error) };
+  revalidatePath("/", "layout");
+  return {};
+}
+
+/** Pone o quita (ruta null) las imágenes ya subidas y borra las que dejan de usarse. */
+export async function guardarImagenes(juego: string, lista: { nombre: string; ruta: string | null }[]): Promise<{ error?: string }> {
+  if (!esJuego(juego)) return { error: "Ese juego no existe." };
+  if (lista.length > 400) return { error: "Son demasiadas imágenes a la vez." };
+  const antes = await imagenesDe(juego, lista.map((x) => x.nombre));
+  const supabase = await createClient();
+  const puestas: string[] = [];
+  let fallo: string | undefined;
+  // De diez en diez para que una tanda grande no tarde demasiado.
+  for (let i = 0; i < lista.length && !fallo; i += 10) {
+    await Promise.all(lista.slice(i, i + 10).map(async ({ nombre, ruta }) => {
+      const { error } = await supabase.rpc("set_character_image", { p_game: juego, p_name: nombre, p_image: ruta });
+      if (error) fallo = mensaje(error);
+      else puestas.push(nombre);
+    }));
+  }
+  await borrarImagenes(puestas.flatMap((n) => antes.get(n) ?? []));
+  revalidatePath("/", "layout");
+  return fallo ? { error: fallo } : {};
+}
+
+export async function borrarPersonaje(juego: string, nombre: string): Promise<{ error?: string }> {
+  if (!esJuego(juego)) return { error: "Ese juego no existe." };
+  const antes = await imagenesDe(juego, [nombre]);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("delete_character", { p_game: juego, p_name: nombre });
+  if (error) return { error: mensaje(error) };
+  await borrarImagenes([...antes.values()]);
+  revalidatePath("/", "layout");
+  return {};
 }

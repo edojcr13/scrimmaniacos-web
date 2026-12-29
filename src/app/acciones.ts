@@ -101,25 +101,27 @@ export async function guardarFicha(fd: FormData) {
     const n = Number(texto(fd, campo).replace(",", "."));
     return texto(fd, campo) && Number.isFinite(n) ? n : null;
   };
-  const vistos = new Set<string>();
-  const heroes = Array.from({ length: MAX_HEROES }, (_, i) => i + 1).flatMap((n) => {
-    const hero = texto(fd, `heroe_${n}`);
-    const clave = hero.toLowerCase();
-    if (!hero || vistos.has(clave)) return [];
-    vistos.add(clave);
-    return [{ hero, matches: numero(`heroe_partidas_${n}`), win_rate: numero(`heroe_wr_${n}`), position: n }];
-  });
+  const bloque = (a: "temporada" | "general") => {
+    const vistos = new Set<string>();
+    const heroes = Array.from({ length: MAX_HEROES }, (_, i) => i + 1).flatMap((n) => {
+      const hero = texto(fd, `${a}_heroe_${n}`);
+      const clave = hero.toLowerCase();
+      if (!hero || vistos.has(clave)) return [];
+      vistos.add(clave);
+      return [{ hero, matches: numero(`${a}_heroe_partidas_${n}`), win_rate: numero(`${a}_heroe_wr_${n}`), position: n }];
+    });
+    return { matches: numero(`${a}_matches`), win_rate: numero(`${a}_win_rate`), heroes };
+  };
   const rol = texto(fd, "role");
 
-  const { error } = await supabase.rpc("save_player_game", {
+  const { error } = await supabase.rpc("save_player_sheet", {
     p_game: juego,
     p_role: Object.hasOwn(JUEGOS[juego].roles, rol) ? rol : null,
     p_game_id: opcional(fd, "game_id"),
-    p_matches: numero("matches"),
-    p_win_rate: numero("win_rate"),
     p_clan: opcional(fd, "clan"),
     p_looking: fd.get("looking_for_team") === "on",
-    p_heroes: heroes,
+    p_general: bloque("general"),
+    p_temporada: bloque("temporada"),
   });
   if (error) volver(ruta, "error", mensaje(error));
   revalidatePath("/", "layout");

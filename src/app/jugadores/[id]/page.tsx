@@ -4,6 +4,7 @@ import { createClient, getViewer } from "@/lib/supabase/server";
 import Avatar from "@/components/Avatar";
 import Contacto from "@/components/Contacto";
 import Estadisticas from "@/components/Estadisticas";
+import LocalTime from "@/components/LocalTime";
 import GameBadge from "@/components/GameBadge";
 import { JUEGOS, esJuego } from "@/lib/labels";
 import type { Juego, PlayerContact, PlayerGame, PlayerHero, Profile, Team } from "@/lib/types";
@@ -13,7 +14,7 @@ type Fila = { game: Juego; wins: number; losses: number; titles: number; points:
 export default async function JugadorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createClient();
-  const { data: perfil } = await supabase.from("profiles").select("*, player_games(*, player_heroes(hero, matches, win_rate, position))").eq("id", id).maybeSingle();
+  const { data: perfil } = await supabase.from("profiles").select("*, player_games(*, player_heroes(scope, hero, matches, win_rate, position))").eq("id", id).maybeSingle();
   if (!perfil) notFound();
   const p = perfil as unknown as Profile & { player_games: (PlayerGame & { player_heroes: PlayerHero[] })[] };
 
@@ -51,7 +52,12 @@ export default async function JugadorPage({ params }: { params: Promise<{ id: st
             {g.looking_for_team && <span className="rounded bg-emerald-400 px-2 py-0.5 text-xs font-bold text-black">Busca equipo</span>}
             {viewer?.user.id === id && <Link href={`/${g.game}/ficha`} className="ml-auto text-sm text-acento hover:underline">Editar</Link>}
           </div>
-          <Estadisticas ficha={g} heroes={g.player_heroes} personajes={JUEGOS[g.game].personajes} />
+          <div className="grid gap-8 sm:grid-cols-2">
+            {(["temporada", "general"] as const).map((a) => (
+              <Estadisticas key={a} ambito={a} ficha={g} heroes={g.player_heroes} personajes={JUEGOS[g.game].personajes} />
+            ))}
+          </div>
+          <p className="mt-4 text-xs text-suave">Actualizada el <LocalTime iso={g.updated_at} conHora={false} />.</p>
         </section>
       ))}
 

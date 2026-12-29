@@ -26,7 +26,10 @@ export default async function AdminPage() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="titulo">Administración</h1>
-        <Link href="/torneos/nuevo" className="btn-primario">Crear torneo</Link>
+        <div className="flex gap-3">
+          <Link href="/admin/staff" className="btn-secundario">Staff y registro</Link>
+          <Link href="/torneos/nuevo" className="btn-primario">Crear torneo</Link>
+        </div>
       </div>
 
       <section>

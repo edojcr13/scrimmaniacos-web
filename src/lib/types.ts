@@ -8,6 +8,7 @@ export type Profile = {
   country: string | null;
   bio: string | null;
   is_admin: boolean;
+  is_owner: boolean;
   created_at: string;
 };
 

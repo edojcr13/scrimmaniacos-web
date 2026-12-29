@@ -10,8 +10,6 @@ import Panel from "./Panel";
 import TraerCruces from "./TraerCruces";
 
 export const metadata: Metadata = { title: "Personajes" };
-/** Traer los cruces consulta un servicio externo y puede tardar. */
-export const maxDuration = 60;
 
 export default async function PersonajesPage({ searchParams }: { searchParams: Promise<{ juego?: string }> }) {
   const { juego: pedido } = await searchParams;

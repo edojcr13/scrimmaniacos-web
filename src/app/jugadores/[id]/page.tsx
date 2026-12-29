@@ -3,17 +3,17 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Avatar from "@/components/Avatar";
 import GameBadge from "@/components/GameBadge";
-import { JUEGOS, ROLES_UNITE } from "@/lib/labels";
-import type { Juego, Profile, Team } from "@/lib/types";
+import { JUEGOS, esJuego } from "@/lib/labels";
+import type { Juego, PlayerGame, Profile, Team } from "@/lib/types";
 
 type Fila = { game: Juego; wins: number; losses: number; titles: number; points: number };
 
 export default async function JugadorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createClient();
-  const { data: perfil } = await supabase.from("profiles").select("*").eq("id", id).maybeSingle();
+  const { data: perfil } = await supabase.from("profiles").select("*, player_games(user_id, game, role, game_id)").eq("id", id).maybeSingle();
   if (!perfil) notFound();
-  const p = perfil as Profile;
+  const p = perfil as Profile & { player_games: PlayerGame[] };
 
   const [{ data: membresias }, { data: ranking }] = await Promise.all([
     supabase.from("team_members").select("role, team:teams(id, name, tag, game)").eq("user_id", id),
@@ -29,11 +29,15 @@ export default async function JugadorPage({ params }: { params: Promise<{ id: st
           <h1 className="titulo">{p.display_name}</h1>
           {p.username && <p className="text-sm text-suave">@{p.username}</p>}
           <p className="flex flex-wrap items-center gap-2 text-sm text-suave">
-            {p.main_game ? <GameBadge game={p.main_game} /> : <><GameBadge game="unite" /><GameBadge game="champions" /></>}
-            {p.unite_role && <span>Rol: {ROLES_UNITE[p.unite_role]}</span>}
-            {p.country && <span>· {p.country}</span>}
+            {p.country}
           </p>
-          {p.trainer_id && <p className="text-sm">ID de entrenador: <span className="font-mono text-acento">{p.trainer_id}</span></p>}
+          {p.player_games.map((g) => (
+            <p key={g.game} className="flex flex-wrap items-center gap-2 text-sm">
+              <GameBadge game={g.game} />
+              {g.role && <span>{JUEGOS[g.game].roles[g.role]}</span>}
+              {g.game_id && <span className="font-mono text-suave">{g.game_id}</span>}
+            </p>
+          ))}
         </div>
       </div>
 
@@ -60,7 +64,7 @@ export default async function JugadorPage({ params }: { params: Promise<{ id: st
         <h2 className="mb-3 font-semibold">Estadísticas individuales en torneos</h2>
         {ranking?.length ? (
           <ul className="grid gap-3 sm:grid-cols-2">
-            {(ranking as Fila[]).map((r) => (
+            {(ranking as Fila[]).filter((r) => esJuego(r.game)).map((r) => (
               <li key={r.game} className="rounded-lg bg-fondo p-4 text-sm">
                 <p className="font-semibold">{JUEGOS[r.game].nombre}</p>
                 <p className="text-suave">{r.wins}V · {r.losses}D · {r.titles} títulos · <span className="text-acento">{r.points} pts</span></p>

@@ -15,12 +15,13 @@ import {
 import Bracket from "@/components/Bracket";
 import DateTimeInput from "@/components/DateTimeInput";
 import GameBadge from "@/components/GameBadge";
+import MarcoJuego from "@/components/MarcoJuego";
 import LocalTime from "@/components/LocalTime";
 import SubmitButton from "@/components/SubmitButton";
 import Logo from "@/components/TeamLogo";
 import Avatar from "@/components/Avatar";
 import { inscripcionesDe, nombreInscripcion } from "@/lib/datos";
-import { ESTADO_TORNEO, JUEGOS, nombreRonda } from "@/lib/labels";
+import { ESTADO_TORNEO, JUEGOS, esJuego, nombreRonda } from "@/lib/labels";
 import type { Match, Registration, Team, Tournament } from "@/lib/types";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -39,7 +40,7 @@ export default async function TorneoPage({ params }: { params: Promise<{ id: str
     inscripcionesDe(supabase, id),
     supabase.from("matches").select("*").eq("tournament_id", id).order("round").order("position"),
   ]);
-  if (!torneo) notFound();
+  if (!torneo || !esJuego(torneo.game)) notFound();
   const t = torneo as Tournament;
   const matches = (partidas ?? []) as Match[];
   const porId = new Map(inscripciones.map((r) => [r.id, r]));
@@ -65,6 +66,7 @@ export default async function TorneoPage({ params }: { params: Promise<{ id: str
   const victorias = Math.floor(t.best_of / 2) + 1;
 
   return (
+    <MarcoJuego juego={t.game} activo="torneos">
     <div className="space-y-8">
       <header className="card p-6">
         <div className="flex flex-wrap items-center gap-2">
@@ -116,7 +118,7 @@ export default async function TorneoPage({ params }: { params: Promise<{ id: str
           ) : (
             <p className="text-sm text-suave">
               Solo el capitán de un equipo de {JUEGOS[t.game].corto} puede inscribirlo.{" "}
-              <Link href="/equipos/nuevo" className="text-acento hover:underline">Crear equipo</Link>
+              <Link href={`/equipos/nuevo?juego=${t.game}`} className="text-acento hover:underline">Crear equipo</Link>
             </p>
           )}
         </section>
@@ -198,6 +200,7 @@ export default async function TorneoPage({ params }: { params: Promise<{ id: str
               </form>
             )}
             <form action={eliminarTorneo}>
+              <input type="hidden" name="game" value={t.game} />
               <input type="hidden" name="tournament_id" value={t.id} />
               <SubmitButton className="btn-peligro" confirmar="Se borrará el torneo con todas sus partidas. ¿Seguro?">Eliminar torneo</SubmitButton>
             </form>
@@ -233,6 +236,7 @@ export default async function TorneoPage({ params }: { params: Promise<{ id: str
         </section>
       )}
     </div>
+    </MarcoJuego>
   );
 }
 

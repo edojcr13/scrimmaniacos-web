@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient, getViewer } from "@/lib/supabase/server";
-import { esJuego } from "@/lib/labels";
+import { JUEGOS, LISTA_JUEGOS, esJuego } from "@/lib/labels";
 
 // ---------------------------------------------------------------------
 // Utilidades
@@ -36,6 +36,12 @@ function volver(ruta: string, tipo: "error" | "ok", msg: string): never {
   redirect(`${ruta}${sep}${tipo}=${encodeURIComponent(msg)}`);
 }
 
+/** Lista de una sección del juego que envía el formulario, o la portada. */
+function rutaJuego(fd: FormData, seccion: string) {
+  const juego = texto(fd, "game");
+  return esJuego(juego) ? `/${juego}/${seccion}` : "/";
+}
+
 async function requerirSesion(ruta: string) {
   const viewer = await getViewer();
   if (!viewer) redirect(`/login?next=${encodeURIComponent(ruta)}`);
@@ -56,17 +62,13 @@ export async function cerrarSesion() {
 export async function actualizarPerfil(fd: FormData) {
   const { user } = await requerirSesion("/perfil");
   const supabase = await createClient();
-  const juego = texto(fd, "main_game");
 
   const { error } = await supabase
     .from("profiles")
     .update({
       username: opcional(fd, "username"),
-      display_name: texto(fd, "display_name") || "Entrenador",
+      display_name: texto(fd, "display_name") || "Jugador",
       country: opcional(fd, "country"),
-      main_game: esJuego(juego) ? juego : null,
-      unite_role: opcional(fd, "unite_role"),
-      trainer_id: opcional(fd, "trainer_id"),
       bio: opcional(fd, "bio"),
     })
     .eq("id", user.id);
@@ -74,6 +76,19 @@ export async function actualizarPerfil(fd: FormData) {
   if (error) {
     volver("/perfil", "error", error.code === "23514" ? "El usuario debe tener de 3 a 20 letras, números o _." : mensaje(error));
   }
+
+  const juega = LISTA_JUEGOS.filter((j) => fd.get(`juega_${j}`));
+  const noJuega = LISTA_JUEGOS.filter((j) => !juega.includes(j));
+  const filas = juega.map((j) => {
+    const rol = texto(fd, `rol_${j}`);
+    return { user_id: user.id, game: j, role: rol in JUEGOS[j].roles ? rol : null, game_id: opcional(fd, `id_${j}`) };
+  });
+  const [alta, baja] = await Promise.all([
+    filas.length ? supabase.from("player_games").upsert(filas) : Promise.resolve({ error: null }),
+    noJuega.length ? supabase.from("player_games").delete().eq("user_id", user.id).in("game", noJuega) : Promise.resolve({ error: null }),
+  ]);
+  const fallo = alta.error ?? baja.error;
+  if (fallo) volver("/perfil", "error", mensaje(fallo));
   revalidatePath("/", "layout");
   volver("/perfil", "ok", "Perfil actualizado.");
 }
@@ -86,13 +101,14 @@ export async function crearEquipo(fd: FormData) {
   const { user } = await requerirSesion("/equipos/nuevo");
   const supabase = await createClient();
   const juego = texto(fd, "game");
+  if (!esJuego(juego)) volver("/equipos/nuevo", "error", "Elige un juego.");
 
   const { data, error } = await supabase
     .from("teams")
     .insert({
       name: texto(fd, "name"),
       tag: texto(fd, "tag").toUpperCase(),
-      game: esJuego(juego) ? juego : "unite",
+      game: juego,
       logo_url: opcional(fd, "logo_url"),
       description: opcional(fd, "description"),
       captain_id: user.id,
@@ -100,8 +116,8 @@ export async function crearEquipo(fd: FormData) {
     .select("id")
     .single();
 
-  if (error) volver("/equipos/nuevo", "error", mensaje(error));
-  revalidatePath("/equipos");
+  if (error) volver(`/equipos/nuevo?juego=${juego}`, "error", mensaje(error));
+  revalidatePath("/", "layout");
   volver(`/equipos/${data.id}`, "ok", "Equipo creado. Comparte el código de invitación con tus compañeros.");
 }
 
@@ -110,7 +126,7 @@ export async function unirseEquipo(fd: FormData) {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("join_team", { p_code: texto(fd, "code") });
   if (error) volver("/equipos/unirse", "error", mensaje(error));
-  revalidatePath("/equipos");
+  revalidatePath("/", "layout");
   volver(`/equipos/${data}`, "ok", "¡Te uniste al equipo!");
 }
 
@@ -168,8 +184,8 @@ export async function eliminarEquipo(fd: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.from("teams").delete().eq("id", id);
   if (error) volver(`/equipos/${id}`, "error", mensaje(error));
-  revalidatePath("/equipos");
-  volver("/equipos", "ok", "Equipo eliminado.");
+  revalidatePath("/", "layout");
+  volver(rutaJuego(fd, "equipos"), "ok", "Equipo eliminado.");
 }
 
 // ---------------------------------------------------------------------
@@ -178,7 +194,7 @@ export async function eliminarEquipo(fd: FormData) {
 
 export async function crearTorneo(fd: FormData) {
   const { profile } = await requerirSesion("/torneos/nuevo");
-  if (!profile.is_admin) volver("/torneos", "error", "Solo los administradores pueden crear torneos.");
+  if (!profile.is_admin) volver("/", "error", "Solo los administradores pueden crear torneos.");
   const supabase = await createClient();
   const juego = texto(fd, "game");
   if (!esJuego(juego)) volver("/torneos/nuevo", "error", "Elige un juego.");
@@ -199,8 +215,8 @@ export async function crearTorneo(fd: FormData) {
     .select("id")
     .single();
 
-  if (error) volver("/torneos/nuevo", "error", mensaje(error));
-  revalidatePath("/torneos");
+  if (error) volver(`/torneos/nuevo?juego=${juego}`, "error", mensaje(error));
+  revalidatePath("/", "layout");
   volver(`/torneos/${data.id}`, "ok", "Torneo creado con inscripciones abiertas.");
 }
 
@@ -254,8 +270,8 @@ export async function eliminarTorneo(fd: FormData) {
   const supabase = await createClient();
   const { error } = await supabase.from("tournaments").delete().eq("id", id);
   if (error) volver(`/torneos/${id}`, "error", mensaje(error));
-  revalidatePath("/torneos");
-  volver("/torneos", "ok", "Torneo eliminado.");
+  revalidatePath("/", "layout");
+  volver(rutaJuego(fd, "torneos"), "ok", "Torneo eliminado.");
 }
 
 export async function reportarResultado(fd: FormData) {
@@ -301,54 +317,58 @@ export async function programarPartida(fd: FormData) {
 // ---------------------------------------------------------------------
 
 export async function publicarScrim(fd: FormData) {
-  const { user } = await requerirSesion("/scrims");
+  const ruta = rutaJuego(fd, "scrims");
+  const { user } = await requerirSesion(ruta);
   const supabase = await createClient();
   const juego = texto(fd, "game");
-  if (!esJuego(juego)) volver("/scrims", "error", "Elige un juego.");
-  if (!texto(fd, "scheduled_at")) volver("/scrims", "error", "Indica fecha y hora.");
+  if (!esJuego(juego)) volver(ruta, "error", "Elige un juego.");
+  if (!texto(fd, "scheduled_at")) volver(ruta, "error", "Indica fecha y hora.");
 
   const { error } = await supabase.from("scrims").insert({
     game: juego,
     host_user_id: user.id,
-    host_team_id: juego === "unite" ? opcional(fd, "team_id") : null,
+    host_team_id: JUEGOS[juego].porEquipos ? opcional(fd, "team_id") : null,
     scheduled_at: texto(fd, "scheduled_at"),
     best_of: entero(fd, "best_of") || 3,
     notes: opcional(fd, "notes"),
   });
   if (error) {
-    volver("/scrims", "error", error.code === "23514" ? "Para UNITE debes publicar a nombre de un equipo del que seas capitán." : mensaje(error));
+    volver(ruta, "error", error.code === "23514" ? "Debes publicar a nombre de un equipo del que seas capitán." : mensaje(error));
   }
-  revalidatePath("/scrims");
-  volver("/scrims", "ok", "Scrim publicada. Te avisaremos aquí cuando alguien la acepte.");
+  revalidatePath("/", "layout");
+  volver(ruta, "ok", "Scrim publicada. Te avisaremos aquí cuando alguien la acepte.");
 }
 
 export async function aceptarScrim(fd: FormData) {
-  await requerirSesion("/scrims");
+  const ruta = rutaJuego(fd, "scrims");
+  await requerirSesion(ruta);
   const supabase = await createClient();
   const { error } = await supabase.rpc("accept_scrim", { p_scrim: texto(fd, "scrim_id"), p_team: opcional(fd, "team_id") });
-  if (error) volver("/scrims", "error", mensaje(error));
-  revalidatePath("/scrims");
-  volver("/scrims", "ok", "Scrim aceptada. Coordinen la sala con el rival.");
+  if (error) volver(ruta, "error", mensaje(error));
+  revalidatePath("/", "layout");
+  volver(ruta, "ok", "Scrim aceptada. Coordinen la sala con el rival.");
 }
 
 export async function reportarScrim(fd: FormData) {
-  await requerirSesion("/scrims");
+  const ruta = rutaJuego(fd, "scrims");
+  await requerirSesion(ruta);
   const supabase = await createClient();
   const { error } = await supabase.rpc("report_scrim", {
     p_scrim: texto(fd, "scrim_id"),
     p_host: entero(fd, "score_host"),
     p_rival: entero(fd, "score_rival"),
   });
-  if (error) volver("/scrims", "error", mensaje(error));
-  revalidatePath("/scrims");
-  volver("/scrims", "ok", "Resultado de la scrim publicado.");
+  if (error) volver(ruta, "error", mensaje(error));
+  revalidatePath("/", "layout");
+  volver(ruta, "ok", "Resultado de la scrim publicado.");
 }
 
 export async function cancelarScrim(fd: FormData) {
-  await requerirSesion("/scrims");
+  const ruta = rutaJuego(fd, "scrims");
+  await requerirSesion(ruta);
   const supabase = await createClient();
   const { error } = await supabase.rpc("cancel_scrim", { p_scrim: texto(fd, "scrim_id") });
-  if (error) volver("/scrims", "error", mensaje(error));
-  revalidatePath("/scrims");
-  volver("/scrims", "ok", "Scrim cancelada.");
+  if (error) volver(ruta, "error", mensaje(error));
+  revalidatePath("/", "layout");
+  volver(ruta, "ok", "Scrim cancelada.");
 }

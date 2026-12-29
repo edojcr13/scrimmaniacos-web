@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { createClient, getViewer } from "@/lib/supabase/server";
 import { aceptarScrim, cancelarScrim, publicarScrim, reportarScrim } from "@/app/acciones";
 import DateTimeInput from "@/components/DateTimeInput";
-import GameBadge from "@/components/GameBadge";
 import LocalTime from "@/components/LocalTime";
 import SubmitButton from "@/components/SubmitButton";
 import Vacio from "@/components/Vacio";
-import type { Juego, Scrim, Team } from "@/lib/types";
+import { JUEGOS, esJuego } from "@/lib/labels";
+import type { Scrim, Team } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Scrims" };
 
@@ -25,22 +26,25 @@ function nombreRival(s: ScrimFull) {
   return s.rival_team ? `[${s.rival_team.tag}] ${s.rival_team.name}` : s.rival?.display_name ?? "—";
 }
 
-export default async function ScrimsPage() {
+export default async function ScrimsPage({ params }: { params: Promise<{ juego: string }> }) {
+  const { juego } = await params;
+  if (!esJuego(juego)) notFound();
+  const { porEquipos, corto } = JUEGOS[juego];
+  const login = `/login?next=/${juego}/scrims`;
   const supabase = await createClient();
   const viewer = await getViewer();
   const yo = viewer?.user.id;
   const ahora = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
 
   const [{ data: abiertas }, { data: resultados }, { data: mias }, { data: equipos }] = await Promise.all([
-    supabase.from("scrims").select(SELECT).eq("status", "abierta").gte("scheduled_at", ahora).order("scheduled_at"),
-    supabase.from("scrims").select(SELECT).eq("status", "finalizada").order("scheduled_at", { ascending: false }).limit(10),
+    supabase.from("scrims").select(SELECT).eq("game", juego).eq("status", "abierta").gte("scheduled_at", ahora).order("scheduled_at"),
+    supabase.from("scrims").select(SELECT).eq("game", juego).eq("status", "finalizada").order("scheduled_at", { ascending: false }).limit(10),
     yo
-      ? supabase.from("scrims").select(SELECT).eq("status", "aceptada").or(`host_user_id.eq.${yo},rival_user_id.eq.${yo}`).order("scheduled_at")
+      ? supabase.from("scrims").select(SELECT).eq("game", juego).eq("status", "aceptada").or(`host_user_id.eq.${yo},rival_user_id.eq.${yo}`).order("scheduled_at")
       : Promise.resolve({ data: [] }),
-    yo ? supabase.from("teams").select("id, name, tag, game").eq("captain_id", yo) : Promise.resolve({ data: [] }),
+    yo ? supabase.from("teams").select("id, name, tag").eq("captain_id", yo).eq("game", juego) : Promise.resolve({ data: [] }),
   ]);
-  const misEquipos = (equipos ?? []) as Pick<Team, "id" | "name" | "tag" | "game">[];
-  const equiposDe = (g: Juego) => misEquipos.filter((e) => e.game === g);
+  const misEquipos = (equipos ?? []) as Pick<Team, "id" | "name" | "tag">[];
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
@@ -54,21 +58,20 @@ export default async function ScrimsPage() {
               {(mias as ScrimFull[]).map((s) => (
                 <li key={s.id} className="card border-acento/40 p-4 text-sm">
                   <p className="flex flex-wrap items-center gap-2">
-                    <GameBadge game={s.game} />
                     <strong>{nombreHost(s)}</strong> vs <strong>{nombreRival(s)}</strong>
                     <span className="text-suave">· Bo{s.best_of} · <LocalTime iso={s.scheduled_at} /></span>
                   </p>
                   <p className="mt-1 text-xs text-suave">Coordinen la sala por Discord o WhatsApp. Al terminar, cualquiera de los dos publica el marcador.</p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <form action={reportarScrim} className="flex items-center gap-2">
-                      <input type="hidden" name="scrim_id" value={s.id} />
+                      <input type="hidden" name="scrim_id" value={s.id} /><input type="hidden" name="game" value={juego} />
                       <input name="score_host" type="number" min={0} max={20} required className="input w-16" aria-label={`Victorias de ${nombreHost(s)}`} />
                       <span>–</span>
                       <input name="score_rival" type="number" min={0} max={20} required className="input w-16" aria-label={`Victorias de ${nombreRival(s)}`} />
                       <SubmitButton className="btn-primario px-3 py-1.5 text-xs">Publicar resultado</SubmitButton>
                     </form>
                     <form action={cancelarScrim}>
-                      <input type="hidden" name="scrim_id" value={s.id} />
+                      <input type="hidden" name="scrim_id" value={s.id} /><input type="hidden" name="game" value={juego} />
                       <SubmitButton className="btn-peligro px-3 py-1.5 text-xs" confirmar="¿Cancelar esta scrim?">Cancelar</SubmitButton>
                     </form>
                   </div>
@@ -84,25 +87,24 @@ export default async function ScrimsPage() {
             <ul className="space-y-3">
               {(abiertas as ScrimFull[]).map((s) => {
                 const propia = s.host_user_id === yo;
-                const opciones = equiposDe(s.game).filter((e) => e.id !== s.host_team_id);
+                const opciones = misEquipos.filter((e) => e.id !== s.host_team_id);
                 return (
                   <li key={s.id} className="card flex flex-wrap items-center gap-3 p-4 text-sm">
-                    <GameBadge game={s.game} />
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold">{nombreHost(s)}</p>
                       <p className="text-xs text-suave">Bo{s.best_of} · <LocalTime iso={s.scheduled_at} />{s.notes && ` · ${s.notes}`}</p>
                     </div>
                     {!yo ? (
-                      <Link href="/login?next=/scrims" className="btn-secundario px-3 py-1.5 text-xs">Entrar para aceptar</Link>
+                      <Link href={login} className="btn-secundario px-3 py-1.5 text-xs">Entrar para aceptar</Link>
                     ) : propia ? (
                       <form action={cancelarScrim}>
-                        <input type="hidden" name="scrim_id" value={s.id} />
+                        <input type="hidden" name="scrim_id" value={s.id} /><input type="hidden" name="game" value={juego} />
                         <SubmitButton className="btn-peligro px-3 py-1.5 text-xs">Retirar</SubmitButton>
                       </form>
                     ) : s.host_team_id ? (
                       opciones.length ? (
                         <form action={aceptarScrim} className="flex gap-2">
-                          <input type="hidden" name="scrim_id" value={s.id} />
+                          <input type="hidden" name="scrim_id" value={s.id} /><input type="hidden" name="game" value={juego} />
                           <select name="team_id" className="input w-40 py-1.5 text-xs">
                             {opciones.map((e) => <option key={e.id} value={e.id}>[{e.tag}] {e.name}</option>)}
                           </select>
@@ -113,7 +115,7 @@ export default async function ScrimsPage() {
                       )
                     ) : (
                       <form action={aceptarScrim}>
-                        <input type="hidden" name="scrim_id" value={s.id} />
+                        <input type="hidden" name="scrim_id" value={s.id} /><input type="hidden" name="game" value={juego} />
                         <SubmitButton className="btn-primario px-3 py-1.5 text-xs">Aceptar</SubmitButton>
                       </form>
                     )}
@@ -132,7 +134,6 @@ export default async function ScrimsPage() {
             <ul className="card divide-y divide-borde text-sm">
               {(resultados as ScrimFull[]).map((s) => (
                 <li key={s.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-                  <GameBadge game={s.game} />
                   <span className={(s.score_host ?? 0) > (s.score_rival ?? 0) ? "font-semibold text-acento" : ""}>{nombreHost(s)}</span>
                   <span className="font-mono">{s.score_host} – {s.score_rival}</span>
                   <span className={(s.score_rival ?? 0) > (s.score_host ?? 0) ? "font-semibold text-acento" : ""}>{nombreRival(s)}</span>
@@ -149,22 +150,22 @@ export default async function ScrimsPage() {
       <aside>
         <div className="card sticky top-20 p-5">
           <h2 className="mb-4 font-semibold">Publicar scrim</h2>
-          {viewer ? (
+          {viewer && porEquipos && !misEquipos.length ? (
+            <div className="space-y-4 text-sm text-suave">
+              <p>Para publicar una scrim de {corto} necesitas ser capitán de un equipo.</p>
+              <Link href={`/equipos/nuevo?juego=${juego}`} className="btn-primario w-full">Crear equipo</Link>
+            </div>
+          ) : viewer ? (
             <form action={publicarScrim} className="space-y-4">
-              <div>
-                <label className="label" htmlFor="game">Juego</label>
-                <select id="game" name="game" className="input" defaultValue="unite">
-                  <option value="unite">Pokémon UNITE</option>
-                  <option value="champions">Pokémon Champions</option>
-                </select>
-              </div>
-              <div>
-                <label className="label" htmlFor="team_id">Equipo (obligatorio en UNITE)</label>
-                <select id="team_id" name="team_id" className="input">
-                  {misEquipos.filter((e) => e.game === "unite").map((e) => <option key={e.id} value={e.id}>[{e.tag}] {e.name}</option>)}
-                  <option value="">Sin equipo (Champions 1 vs 1)</option>
-                </select>
-              </div>
+              <input type="hidden" name="game" value={juego} />
+              {porEquipos && (
+                <div>
+                  <label className="label" htmlFor="team_id">Tu equipo</label>
+                  <select id="team_id" name="team_id" className="input" required>
+                    {misEquipos.map((e) => <option key={e.id} value={e.id}>[{e.tag}] {e.name}</option>)}
+                  </select>
+                </div>
+              )}
               <div>
                 <label className="label">Fecha y hora (tu hora local)</label>
                 <DateTimeInput name="scheduled_at" required />
@@ -182,7 +183,7 @@ export default async function ScrimsPage() {
               <SubmitButton>Publicar</SubmitButton>
             </form>
           ) : (
-            <Link href="/login?next=/scrims" className="btn-primario w-full">Entra para publicar</Link>
+            <Link href={login} className="btn-primario w-full">Entra para publicar</Link>
           )}
         </div>
       </aside>

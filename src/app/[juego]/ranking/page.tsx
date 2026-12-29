@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import Avatar from "@/components/Avatar";
 import Logo from "@/components/TeamLogo";
 import Vacio from "@/components/Vacio";
 import { JUEGOS, esJuego } from "@/lib/labels";
-import type { Juego, Profile, Team } from "@/lib/types";
+import type { Profile, Team } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Ranking" };
 
 type Fila = { team_id: string | null; player_id: string | null; wins: number; losses: number; titles: number; points: number };
 
-export default async function RankingPage({ searchParams }: { searchParams: Promise<{ juego?: string }> }) {
-  const { juego: q } = await searchParams;
-  const juego: Juego = esJuego(q) ? q : "unite";
+export default async function RankingPage({ params }: { params: Promise<{ juego: string }> }) {
+  const { juego } = await params;
+  if (!esJuego(juego)) notFound();
   const supabase = await createClient();
   const { data } = await supabase.from("ranking").select("*").eq("game", juego).order("points", { ascending: false }).order("wins", { ascending: false }).limit(100);
   const filas = (data ?? []) as Fila[];
@@ -31,13 +32,6 @@ export default async function RankingPage({ searchParams }: { searchParams: Prom
     <div className="mx-auto max-w-3xl">
       <h1 className="titulo mb-2">Ranking</h1>
       <p className="mb-6 text-sm text-suave">3 puntos por cada serie ganada en torneos oficiales y 10 por cada título. Los pases directos no suman.</p>
-      <div className="mb-5 flex gap-2">
-        {(Object.keys(JUEGOS) as Juego[]).map((g) => (
-          <Link key={g} href={`/ranking?juego=${g}`} className={`rounded-full px-3 py-1 text-sm ${juego === g ? "bg-acento text-black" : "bg-white/5 text-suave hover:text-texto"}`}>
-            {JUEGOS[g].nombre}
-          </Link>
-        ))}
-      </div>
       {filas.length ? (
         <ol className="card divide-y divide-borde">
           {filas.map((f, i) => {

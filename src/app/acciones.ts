@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient, getViewer } from "@/lib/supabase/server";
+import { BUCKET_AVATAR } from "@/lib/avatar";
 import { BUCKET, CUADROS } from "@/lib/cuadros";
 import { JUEGOS, MAX_HEROES, esJuego } from "@/lib/labels";
 
@@ -505,4 +506,40 @@ export async function quitarCuadro(slot: string): Promise<{ error?: string }> {
   if (antes.length) await supabase.storage.from(BUCKET).remove(antes);
   revalidatePath("/", "layout");
   return {};
+}
+
+// ---------------------------------------------------------------------
+// Foto de perfil
+// ---------------------------------------------------------------------
+
+/** Pone la foto ya subida (o la quita con null) y borra las anteriores. */
+export async function guardarFoto(ruta: string | null): Promise<{ error?: string }> {
+  const viewer = await getViewer();
+  if (!viewer) return { error: "Tu sesión se cerró. Vuelve a entrar." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_avatar", { p_path: ruta });
+  if (error) return { error: mensaje(error) };
+  await borrarFotos(viewer.user.id, ruta);
+  revalidatePath("/", "layout");
+  return {};
+}
+
+async function borrarFotos(userId: string, conservar: string | null) {
+  const supabase = await createClient();
+  const archivos = supabase.storage.from(BUCKET_AVATAR);
+  const { data } = await archivos.list(userId);
+  const sobran = ((data ?? []) as { name: string }[]).map((a) => `${userId}/${a.name}`).filter((a) => a !== conservar);
+  if (sobran.length) await archivos.remove(sobran);
+}
+
+/** El staff retira una foto inapropiada. */
+export async function quitarFotoDe(fd: FormData) {
+  const id = texto(fd, "user_id");
+  await requerirSesion(`/jugadores/${id}`);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("clear_avatar", { p_user: id });
+  if (error) volver(`/jugadores/${id}`, "error", mensaje(error));
+  await borrarFotos(id, null);
+  revalidatePath("/", "layout");
+  volver(`/jugadores/${id}`, "ok", "Se quitó la foto.");
 }

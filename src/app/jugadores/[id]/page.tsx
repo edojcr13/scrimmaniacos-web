@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient, getViewer } from "@/lib/supabase/server";
+import { quitarFotoDe } from "@/app/acciones";
 import Avatar from "@/components/Avatar";
 import Contacto from "@/components/Contacto";
 import Estadisticas from "@/components/Estadisticas";
+import SubmitButton from "@/components/SubmitButton";
 import LocalTime from "@/components/LocalTime";
 import GameBadge from "@/components/GameBadge";
 import { JUEGOS, esJuego } from "@/lib/labels";
@@ -38,6 +40,12 @@ export default async function JugadorPage({ params }: { params: Promise<{ id: st
           </p>
           <Contacto contacto={(contacto as unknown as PlayerContact | null) ?? undefined} conSesion={!!viewer} volver={`/jugadores/${id}`} />
         </div>
+        {viewer?.profile.is_admin && viewer.user.id !== id && p.avatar_url && (
+          <form action={quitarFotoDe} className="ml-auto">
+            <input type="hidden" name="user_id" value={id} />
+            <SubmitButton className="btn-peligro" confirmar={`¿Quitar la foto de ${p.display_name}?`}>Quitar foto</SubmitButton>
+          </form>
+        )}
       </div>
 
       {p.bio && <p className="card p-6 text-sm whitespace-pre-line">{p.bio}</p>}

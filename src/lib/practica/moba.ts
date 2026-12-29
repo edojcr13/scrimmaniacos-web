@@ -19,6 +19,8 @@ export type Heroe = {
   frente: boolean;
   control: boolean;
   clase?: Clase;
+  /** Imagen de referencia, si la administración puso una. */
+  img?: string;
   /** Héroes que lo castigan. */
   por: string[];
   /** Héroes a los que castiga. */

@@ -1,12 +1,16 @@
+import type { Personaje } from "@/lib/catalogo";
 import type { Ambito, PlayerGame, PlayerHero } from "@/lib/types";
+import { Distintivo } from "./practica/Distintivo";
 
 const pct = (n: number | null) => (n === null ? "sin dato" : `${Number(n).toLocaleString("es")} %`);
 const num = (n: number | null) => (n === null ? "sin dato" : n.toLocaleString("es"));
 
 /** Partidas, porcentaje de victorias y personajes más usados, de la temporada o en general. */
-export default function Estadisticas({ ficha, heroes, personajes, ambito }: {
+export default function Estadisticas({ ficha, heroes, personajes, ambito, buscar }: {
   ficha: Pick<PlayerGame, "matches" | "win_rate" | "season_matches" | "season_win_rate">;
   heroes: PlayerHero[]; personajes: string; ambito: Ambito;
+  /** Encuentra la imagen y los colores de un personaje por su nombre. */
+  buscar: (n: string) => Personaje;
 }) {
   const deTemporada = ambito === "temporada";
   const lista = heroes.filter((h) => h.scope === ambito).sort((a, b) => a.position - b.position);
@@ -25,7 +29,7 @@ export default function Estadisticas({ ficha, heroes, personajes, ambito }: {
           <tbody className="tabular-nums">
             {lista.map((h) => (
               <tr key={h.hero} className="border-t border-borde">
-                <th className="py-1.5 text-left font-semibold">{h.hero}</th>
+                <th className="py-1.5 text-left font-semibold"><span className="flex items-center gap-2"><Distintivo p={buscar(h.hero)} size={36} />{h.hero}</span></th>
                 <td className="py-1.5 text-right">{h.win_rate === null ? "" : pct(h.win_rate)}</td>
                 <td className="py-1.5 text-right text-suave">{h.matches === null ? "" : num(h.matches)}</td>
               </tr>

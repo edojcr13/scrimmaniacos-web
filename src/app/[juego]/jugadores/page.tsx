@@ -6,9 +6,11 @@ import Avatar from "@/components/Avatar";
 import Contacto from "@/components/Contacto";
 import Estadisticas from "@/components/Estadisticas";
 import Vacio from "@/components/Vacio";
-import { PERSONAJES } from "@/lib/personajes";
+import { buscador, personajesDe } from "@/lib/catalogo";
+import { getFilasPersonajes } from "@/lib/supabase/personajes";
 import { JUEGOS, PAISES, esJuego } from "@/lib/labels";
 import type { Ambito, PlayerContact, PlayerGame, PlayerHero, Profile, Team } from "@/lib/types";
+import FiltroPersonaje from "./FiltroPersonaje";
 
 export const metadata: Metadata = { title: "Jugadores" };
 
@@ -51,10 +53,13 @@ export default async function JugadoresPage({ params, searchParams }: Props) {
   if (partidas) consulta = consulta.gte(colPartidas, partidas);
   if (f.busca) consulta = consulta.eq("looking_for_team", true);
   const columna = f.orden === "partidas" ? colPartidas : f.orden === "recientes" ? "updated_at" : colWr;
-  const [{ data, error }, viewer] = await Promise.all([
+  const [{ data, error }, viewer, filas] = await Promise.all([
     consulta.order(columna, { ascending: false, nullsFirst: false }).limit(60),
     getViewer(),
+    getFilasPersonajes(juego),
   ]);
+  const lista = personajesDe(juego, filas);
+  const buscar = buscador(lista);
   const jugadores = (data ?? []) as unknown as Fila[];
 
   const { data: contactos } = viewer && jugadores.length
@@ -80,8 +85,8 @@ export default async function JugadoresPage({ params, searchParams }: Props) {
           </Campo>
         )}
         <Campo id="heroe" texto={personajes === "Pokémon" ? "Pokémon" : "Héroe"}>
-          <input id="heroe" name="heroe" list="personajes" defaultValue={heroe} className="input" autoComplete="off" />
-          <datalist id="personajes">{PERSONAJES[juego].map((h) => <option key={h} value={h} />)}</datalist>
+          <FiltroPersonaje key={heroe} inicial={heroe} personajes={lista} etiqueta={personajes === "Pokémon" ? "Pokémon" : "Héroe"} />
+          <datalist id="personajes">{lista.map((h) => <option key={h.n} value={h.n} />)}</datalist>
         </Campo>
         <Campo id="pais" texto="País">
           <select id="pais" name="pais" defaultValue={pais ?? ""} className="input">
@@ -131,7 +136,7 @@ export default async function JugadoresPage({ params, searchParams }: Props) {
                   </div>
                   {j.looking_for_team && <span className="shrink-0 rounded bg-emerald-400 px-2 py-0.5 text-xs font-bold text-black">Busca equipo</span>}
                 </div>
-                <Estadisticas ambito={ambito} ficha={j} heroes={j.player_heroes} personajes={personajes} />
+                <Estadisticas ambito={ambito} ficha={j} heroes={j.player_heroes} personajes={personajes} buscar={buscar} />
                 <div className="space-y-1 border-t border-borde pt-3 text-sm">
                   <p>
                     <span className="text-suave">Equipo:</span>{" "}

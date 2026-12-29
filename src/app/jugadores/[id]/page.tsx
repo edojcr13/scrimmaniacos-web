@@ -8,6 +8,8 @@ import Estadisticas from "@/components/Estadisticas";
 import SubmitButton from "@/components/SubmitButton";
 import LocalTime from "@/components/LocalTime";
 import GameBadge from "@/components/GameBadge";
+import { buscador, personajesDe } from "@/lib/catalogo";
+import { getFilasPersonajes } from "@/lib/supabase/personajes";
 import { JUEGOS, esJuego } from "@/lib/labels";
 import type { Juego, PlayerContact, PlayerGame, PlayerHero, Profile, Team } from "@/lib/types";
 
@@ -20,11 +22,12 @@ export default async function JugadorPage({ params }: { params: Promise<{ id: st
   if (!perfil) notFound();
   const p = perfil as unknown as Profile & { player_games: (PlayerGame & { player_heroes: PlayerHero[] })[] };
 
-  const [{ data: membresias }, { data: ranking }, { data: contacto }, viewer] = await Promise.all([
+  const [{ data: membresias }, { data: ranking }, { data: contacto }, viewer, filas] = await Promise.all([
     supabase.from("team_members").select("role, team:teams(id, name, tag, game)").eq("user_id", id),
     supabase.from("ranking").select("game, wins, losses, titles, points").eq("player_id", id),
     supabase.from("player_contacts").select("*").eq("user_id", id).maybeSingle(),
     getViewer(),
+    getFilasPersonajes(),
   ]);
   const equipos = (membresias ?? []) as unknown as { role: string; team: Pick<Team, "id" | "name" | "tag" | "game"> }[];
 
@@ -62,7 +65,7 @@ export default async function JugadorPage({ params }: { params: Promise<{ id: st
           </div>
           <div className="grid gap-8 sm:grid-cols-2">
             {(["temporada", "general"] as const).map((a) => (
-              <Estadisticas key={a} ambito={a} ficha={g} heroes={g.player_heroes} personajes={JUEGOS[g.game].personajes} />
+              <Estadisticas key={a} ambito={a} ficha={g} heroes={g.player_heroes} personajes={JUEGOS[g.game].personajes} buscar={buscador(personajesDe(g.game, filas))} />
             ))}
           </div>
           <p className="mt-4 text-xs text-suave">Actualizada el <LocalTime iso={g.updated_at} conHora={false} />.</p>

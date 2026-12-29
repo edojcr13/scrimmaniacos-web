@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { VentanaPersonajes } from "@/components/ElegirPersonaje";
 import type { DatosMoba, Heroe } from "@/lib/practica/moba";
-import { DistintivoHeroe, LeyendaClases } from "./Distintivo";
+import { Distintivo, LeyendaClases } from "./Distintivo";
 import Quiz from "./Quiz";
 
 type Lado = "u" | "r";
@@ -52,18 +53,23 @@ export default function Draft({ datos, lineas, clave }: { datos: DatosMoba; line
   const [q, setQ] = useState("");
   const [linea, setLinea] = useState("");
   const [aviso, setAviso] = useState("");
+  const [ventana, setVentana] = useState(false);
   const [listo, setListo] = useState(false);
 
   useEffect(() => {
     try {
       const g = JSON.parse(localStorage.getItem(`draft-${clave}`) ?? "null");
-      if (g?.d?.u?.b && g?.d?.r?.p && g.usados && g.bans in FASES) setE(g);
+      if (g?.d?.u?.b && g?.d?.r?.p && g.usados && g.bans in FASES) {
+        // Un héroe que ya no está en la lista deja su casilla libre.
+        for (const s of ["u", "r"] as const) for (const k of ["b", "p"] as const) g.d[s][k] = g.d[s][k].map((n: string | null) => (n && H.has(n) ? n : null));
+        setE(g);
+      }
     } catch { /* sin almacenamiento o dato dañado: se empieza de cero */ }
     setListo(true);
-  }, [clave]);
+  }, [clave]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (listo) try { localStorage.setItem(`draft-${clave}`, JSON.stringify(e)); } catch { /* sin almacenamiento */ } }, [e, listo, clave]);
 
-  const cambiar = (n: Estado) => { setHistorial((h) => [...h.slice(-40), e]); setE(n); setSel(null); setAviso(""); };
+  const cambiar = (n: Estado) => { setHistorial((h) => [...h.slice(-40), e]); setE(n); setSel(null); setVentana(false); setAviso(""); };
   const lista = (s: Lado, k: Tipo) => e.d[s][k].filter((x): x is string => !!x && H.has(x));
   const heroes = (s: Lado) => lista(s, "p").map((n) => H.get(n)!);
   const nBans = FASES[e.bans][0] + FASES[e.bans][1];
@@ -121,11 +127,11 @@ export default function Draft({ datos, lineas, clave }: { datos: DatosMoba; line
       const l = n && k === "p" && m ? ids.find((x) => m[x] === n) : undefined;
       return (
         <button
-          key={k + i} onClick={() => setSel(activa && sel ? null : { s, k, i })} aria-pressed={activa}
+          key={k + i} onClick={() => { setSel({ s, k, i }); setVentana(true); }} aria-pressed={activa}
           aria-label={`${k === "b" ? "Ban" : "Pick"} ${i + 1} de ${NOMBRE[s]}: ${n ?? "vacío"}`}
-          className={`${k === "b" ? "min-h-11 px-1 text-xs" : "flex min-h-14 w-full items-center justify-between gap-2 px-2 text-left sm:px-3"} min-w-0 rounded-md font-semibold ${n ? (k === "b" ? "bg-black/60 text-white/80 line-through" : "bg-white text-black") : "bg-black/35 text-white/80"} ${activa ? "outline-3 -outline-offset-1 outline-white" : ""}`}
+          className={`${k === "b" ? "flex min-h-15 flex-col items-center justify-center gap-1 px-0.5 py-1 text-[0.6875rem] leading-tight" : "flex min-h-14 w-full items-center justify-between gap-2 px-2 text-left sm:px-3"} min-w-0 rounded-md font-semibold ${n ? (k === "b" ? "bg-black/60 text-white/80 line-through" : "bg-white text-black") : "bg-black/35 text-white/80"} ${activa ? "outline-3 -outline-offset-1 outline-white" : ""}`}
         >
-          {k === "p" && n && <DistintivoHeroe nombre={n} clase={H.get(n)?.clase} size={36} />}
+          {n && <Distintivo p={H.get(n) ?? { n }} size={k === "p" ? 48 : 36} />}
           <span className={k === "p" ? "min-w-0 flex-1 font-rotulo text-base leading-tight font-bold wrap-anywhere sm:text-xl" : "wrap-anywhere"}>{n ?? (k === "b" ? "Ban" : `Pick ${i + 1}`)}{l && <span className="block font-sans text-xs font-medium sm:hidden">{lineas[l]}</span>}</span>
           {l && <span className="hidden shrink-0 text-xs sm:inline">{lineas[l]}</span>}
         </button>
@@ -151,6 +157,7 @@ export default function Draft({ datos, lineas, clave }: { datos: DatosMoba; line
     if (u.filter((h) => h.control).length < 2) alertas.push("Poco control para iniciar o frenar una entrada.");
     if (!encajar(u, ids)) alertas.push("Dos héroes compiten por la misma línea.");
   }
+  const conImagenes = datos.heroes.some((h) => h.img);
   const vistos = datos.heroes.filter((h) => h.n.toLowerCase().includes(q.trim().toLowerCase()) && (!linea || h.l.includes(linea)))
     .sort((a, b) => PUNTOS[b.tier] - PUNTOS[a.tier] || a.n.localeCompare(b.n));
 
@@ -164,18 +171,25 @@ export default function Draft({ datos, lineas, clave }: { datos: DatosMoba; line
   const generar = () => {
     const h = azar(conCounters), bien = azar(h.por), opciones = [bien];
     while (opciones.length < 4) { const x = azar(datos.heroes).n; if (x !== h.n && !opciones.includes(x) && !h.por.includes(x)) opciones.push(x); }
-    return { texto: `El rival toma ${h.n}. ¿Con quién respondes?`, opciones: opciones.sort(() => Math.random() - 0.5), correctas: h.por, explicacion: `A ${h.n} lo castigan ${y(h.por)}.` };
+    return { sujeto: h.n, texto: `El rival toma ${h.n}. ¿Con quién respondes?`, opciones: opciones.sort(() => Math.random() - 0.5), correctas: h.por, explicacion: `A ${h.n} lo castigan ${y(h.por)}.` };
   };
+
+  const quitar = () => { if (!sel) return; const d = structuredClone(e.d); d[sel.s][sel.k][sel.i] = null; cambiar({ ...e, d }); };
 
   return (
     <div className="space-y-10">
+      {ventana && sel && (
+        <VentanaPersonajes
+          titulo={`${sel.k === "b" ? "Ban" : "Pick"} ${sel.i + 1}, ${NOMBRE[sel.s].toLowerCase()}`} personajes={datos.heroes}
+          grupos={lineas} enGrupo={(n, l) => !!H.get(n)?.l.includes(l)} bloqueado={(n) => !libre(n, sel)}
+          extra={e.d[sel.s][sel.k][sel.i] && <button type="button" className="btn-peligro sm:ml-auto" onClick={quitar}>Quitar a {e.d[sel.s][sel.k][sel.i]}</button>}
+          onElegir={elegir} onCerrar={() => { setVentana(false); setSel(null); }}
+        />
+      )}
       <section>
         <div className="grid grid-cols-2 overflow-hidden rounded-t-xl text-white">{lado("u")}{lado("r")}</div>
         <div className="card flex flex-wrap items-center gap-3 rounded-t-none p-4">
           <p className="mr-auto font-semibold" role="status">{aviso || (completo && !sel ? "Draft completo" : turno ? `Turno: ${NOMBRE[turno.s]}, ${turno.k === "b" ? "ban" : "pick"} ${turno.i + 1}` : "")}</p>
-          {sel && e.d[sel.s][sel.k][sel.i] && (
-            <button className="btn-secundario" onClick={() => { const d = structuredClone(e.d); d[sel.s][sel.k][sel.i] = null; cambiar({ ...e, d }); }}>Quitar héroe</button>
-          )}
           <button className="btn-secundario" disabled={!historial.length} onClick={() => { setE(historial.at(-1)!); setHistorial(historial.slice(0, -1)); setSel(null); }}>Deshacer</button>
           <button className="btn-secundario" onClick={copiar}>Copiar</button>
           {completo && e.sinRepetir && <button className="btn-primario" onClick={cerrar}>Siguiente partida</button>}
@@ -189,7 +203,7 @@ export default function Draft({ datos, lineas, clave }: { datos: DatosMoba; line
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
             {sugerencias.map(({ h, r: razones }) => (
               <button key={h.n} onClick={() => elegir(h.n)} className="card p-4 text-left hover:border-acento">
-                <span className="flex items-center gap-3 font-rotulo text-xl leading-tight font-bold"><DistintivoHeroe nombre={h.n} clase={h.clase} size={40} />{h.n}</span>
+                <span className="flex items-center gap-3 font-rotulo text-xl leading-tight font-bold"><Distintivo p={h} size={56} />{h.n}</span>
                 <span className="mt-1 block text-xs text-suave">{h.l.map((l) => lineas[l]).join(", ")}, tier {h.tier}{h.wr && `, ${h.wr.toFixed(1)} %`}</span>
                 {razones.map((x) => <span key={x} className="mt-1 block text-sm">{x}</span>)}
               </button>
@@ -208,10 +222,10 @@ export default function Draft({ datos, lineas, clave }: { datos: DatosMoba; line
             ))}
           </div>
           <LeyendaClases usadas={datos.heroes.flatMap((h) => (h.clase ? [h.clase] : []))} />
-          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+          <div className={conImagenes ? "grid grid-cols-4 gap-1.5 sm:grid-cols-6" : "grid grid-cols-2 gap-1.5 sm:grid-cols-3"}>
             {vistos.map((h) => (
-              <button key={h.n} disabled={!libre(h.n, turno)} onClick={() => elegir(h.n)} className="flex min-h-11 items-center justify-between gap-2 rounded-md bg-panel px-3 text-left text-sm font-semibold hover:bg-white/10 disabled:line-through disabled:opacity-35">
-                <DistintivoHeroe nombre={h.n} clase={h.clase} /><span className="min-w-0 flex-1 wrap-anywhere">{h.n}</span><span className="text-xs text-suave">{h.tier === "N" ? "nuevo" : h.tier}</span>
+              <button key={h.n} disabled={!libre(h.n, turno)} onClick={() => elegir(h.n)} className={`flex rounded-md bg-panel text-sm font-semibold hover:bg-white/10 disabled:line-through disabled:opacity-35 ${conImagenes ? "flex-col items-center gap-1 p-2 text-center text-xs leading-tight" : "min-h-11 items-center justify-between gap-2 px-3 text-left"}`}>
+                <Distintivo p={h} size={conImagenes ? 60 : 32} /><span className="min-w-0 flex-1 wrap-anywhere">{h.n}</span><span className="text-xs text-suave">{h.tier === "N" ? "nuevo" : h.tier}</span>
               </button>
             ))}
           </div>
@@ -247,7 +261,7 @@ export default function Draft({ datos, lineas, clave }: { datos: DatosMoba; line
         </aside>
       </div>
 
-      <Quiz titulo="Entrena tus counters" intro="Te damos el pick del rival y eliges la mejor respuesta." generar={generar} />
+      <Quiz titulo="Entrena tus counters" intro="Te damos el pick del rival y eliges la mejor respuesta." generar={generar} icono={(n, size) => <Distintivo p={H.get(n) ?? { n }} size={size} />} />
 
       <footer className="space-y-1 text-xs text-suave">
         {datos.notas.map((n) => <p key={n}>{n}</p>)}

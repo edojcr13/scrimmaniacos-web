@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { POKEMON, TIPOS, eficacia, type Miembro, type Tipo } from "@/lib/practica/pokemon";
-import { DistintivoPokemon } from "./Distintivo";
+import { useEffect, useMemo, useState } from "react";
+import CampoPersonaje from "@/components/ElegirPersonaje";
+import { buscador, type Personaje } from "@/lib/catalogo";
+import { TIPOS, eficacia, type Miembro, type Tipo } from "@/lib/practica/pokemon";
+import { Distintivo } from "./Distintivo";
 import Quiz from "./Quiz";
 
 type Equipos = { yo: Miembro[]; rival: Miembro[] };
@@ -13,7 +15,10 @@ const azar = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)];
 const y = (a: string[]) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} y ${a.at(-1)}`);
 const nombre = (m: Miembro) => m.n || tipos(m).join("/");
 
-export default function Seleccion() {
+export default function Seleccion({ lista }: { lista: Personaje[] }) {
+  const buscar = useMemo(() => buscador(lista), [lista]);
+  /** Imagen del Pokémon con los tipos elegidos en la casilla. */
+  const cara = (m: Miembro): Personaje => ({ n: m.n, img: buscar(m.n).img, t1: m.t1 || undefined, t2: m.t2 });
   const [e, setE] = useState<Equipos>({ yo: seis(), rival: seis() });
   const [cuantos, setCuantos] = useState(4);
   const [listo, setListo] = useState(false);
@@ -56,11 +61,10 @@ export default function Seleccion() {
       <div className="space-y-2">
         {e[lado].map((m, i) => (
           <div key={i} className="grid grid-cols-2 gap-2 sm:grid-cols-[1.4fr_1fr_1fr]">
-            <div className="col-span-2 flex items-center gap-2 sm:col-span-1">
-              <DistintivoPokemon nombre={m.n} t1={m.t1} t2={m.t2} size={36} />
-              <input
-              className="input" list="pokemon" autoComplete="off" value={m.n} placeholder={`Pokémon ${i + 1}`} aria-label={`${titulo}, Pokémon ${i + 1}`}
-              onChange={(ev) => { const n = ev.target.value, t = POKEMON[n]; poner(lado, i, t ? { n, t1: t[0], t2: t[1] } : { n }); }}
+            <div className="col-span-2 sm:col-span-1">
+              <CampoPersonaje
+                valor={m.n} list="pokemon" placeholder={`Pokémon ${i + 1}`} etiqueta={`${titulo}, Pokémon ${i + 1}`} personajes={lista} actual={cara(m)}
+                onCambio={(n) => { const { t1, t2 } = buscar(n); poner(lado, i, t1 ? { n, t1, t2: t2 ?? "" } : { n }); }}
               />
             </div>
             {(["t1", "t2"] as const).map((k) => (
@@ -77,7 +81,7 @@ export default function Seleccion() {
 
   return (
     <div className="space-y-10">
-      <datalist id="pokemon">{Object.keys(POKEMON).map((n) => <option key={n} value={n} />)}</datalist>
+      <datalist id="pokemon">{lista.map((p) => <option key={p.n} value={p.n} />)}</datalist>
       <div className="grid gap-6 lg:grid-cols-2">{equipo("yo", "Tu equipo")}{equipo("rival", "Equipo rival")}</div>
 
       <section>
@@ -90,7 +94,7 @@ export default function Seleccion() {
           <ol className="card divide-y divide-borde">
             {orden.map(({ m, fuerte, debil }, i) => (
               <li key={i} className={`flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 text-sm ${i < cuantos ? "" : "opacity-55"}`}>
-                <DistintivoPokemon nombre={m.n} t1={m.t1} t2={m.t2} />
+                <Distintivo p={cara(m)} size={48} />
                 <span className="w-32 font-rotulo text-lg font-bold">{nombre(m)}</span>
                 <span className={i < cuantos ? "font-semibold text-acento" : "text-suave"}>{i < cuantos ? "Llévalo" : "Déjalo fuera"}</span>
                 <span className="text-suave">{fuerte.length ? `Golpea fuerte a ${y(fuerte.map(nombre))}. ` : ""}{debil.length ? `Sufre contra ${y(debil.map(nombre))}.` : "Nadie lo golpea con ventaja."}</span>

@@ -1,20 +1,24 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getViewer } from "@/lib/supabase/server";
+import { getCuadros } from "@/lib/supabase/cuadros";
 import { cerrarSesion } from "@/app/acciones";
 import { JUEGOS, LISTA_JUEGOS } from "@/lib/labels";
 import Avatar from "./Avatar";
+import Cuadro from "./Cuadro";
 import EnlaceActivo from "./EnlaceActivo";
 
 export default async function Nav() {
-  const viewer = await getViewer();
+  const [viewer, cuadros] = await Promise.all([getViewer(), getCuadros()]);
 
   return (
     <header className="sticky top-0 z-20 border-b border-borde bg-fondo/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3">
         <Link href="/" className="flex items-center gap-3 font-display text-base font-black tracking-wide sm:text-lg">
           <span className="flex size-12 items-center justify-center rounded-lg border border-borde bg-black p-1">
-            <Image src="/logo-sm.webp" alt="" width={400} height={236} priority unoptimized className="w-full" />
+            <Cuadro medio={cuadros.logo}>
+              <Image src="/logo-sm.webp" alt="" width={400} height={236} priority unoptimized className="w-full" />
+            </Cuadro>
           </span>
           <span>SCRIM <span className="text-acento">MANIACOS</span></span>
         </Link>
@@ -25,6 +29,7 @@ export default async function Nav() {
             </span>
           ))}
           {viewer?.profile.is_admin && <EnlaceActivo href="/admin" className="hover:text-texto aria-[current=page]:text-acento">Admin</EnlaceActivo>}
+          {viewer?.profile.is_designer && !viewer.profile.is_admin && <EnlaceActivo href="/admin/apariencia" className="hover:text-texto aria-[current=page]:text-acento">Apariencia</EnlaceActivo>}
         </nav>
         <div className="ml-auto flex items-center gap-3">
           {viewer ? (

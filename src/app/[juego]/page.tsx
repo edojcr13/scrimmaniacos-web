@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import Cuadro from "@/components/Cuadro";
 import Emblema from "@/components/Emblema";
 import LocalTime from "@/components/LocalTime";
 import Vacio from "@/components/Vacio";
+import { getCuadros } from "@/lib/supabase/cuadros";
 import { ESTADO_TORNEO, JUEGOS, esJuego } from "@/lib/labels";
 import type { Scrim, Tournament } from "@/lib/types";
 
@@ -16,7 +18,7 @@ export default async function JuegoPage({ params }: { params: Promise<{ juego: s
   const supabase = await createClient();
   const contar = { count: "exact", head: true } as const;
 
-  const [{ data: torneos }, { data: scrims }, { count: jugadores }, { count: equipos }] = await Promise.all([
+  const [{ data: torneos }, { data: scrims }, { count: jugadores }, { count: equipos }, cuadros] = await Promise.all([
     supabase.from("tournaments").select("*").eq("game", juego).in("status", ["inscripciones", "en_curso"]).order("starts_at", { ascending: true, nullsFirst: false }).limit(4),
     supabase
       .from("scrims")
@@ -24,14 +26,25 @@ export default async function JuegoPage({ params }: { params: Promise<{ juego: s
       .eq("game", juego).eq("status", "abierta").gte("scheduled_at", new Date().toISOString()).order("scheduled_at").limit(5),
     supabase.from("player_games").select("*", contar).eq("game", juego),
     supabase.from("teams").select("*", contar).eq("game", juego),
+    getCuadros(),
   ]);
+  const cabecera = cuadros[`cabecera-${juego}`];
   const roles = Object.entries(info.roles);
 
   return (
     <div className="space-y-12">
       <section className="relative overflow-hidden rounded-2xl border border-acento/40 bg-panel p-6 sm:p-12">
-        <div className="absolute inset-0 bg-radial-[at_85%_30%] from-acento/30 to-transparent to-60%" />
-        <Emblema juego={juego} className="absolute -right-16 -bottom-20 size-72 text-acento opacity-15 sm:right-8 sm:-bottom-8 sm:size-80 sm:opacity-60" />
+        {cabecera ? (
+          <div className="absolute inset-0">
+            <Cuadro medio={cabecera}>{null}</Cuadro>
+            <div className="absolute inset-0 bg-panel/75 sm:bg-transparent sm:bg-linear-to-r sm:from-panel sm:from-30% sm:via-panel/75 sm:via-60% sm:to-transparent" />
+          </div>
+        ) : (
+          <>
+            <div className="absolute inset-0 bg-radial-[at_85%_30%] from-acento/30 to-transparent to-60%" />
+            <Emblema juego={juego} className="absolute -right-16 -bottom-20 size-72 text-acento opacity-15 sm:right-8 sm:-bottom-8 sm:size-80 sm:opacity-60" />
+          </>
+        )}
         <div className="relative">
           <h1 className="max-w-2xl font-display text-3xl leading-tight font-black text-balance uppercase sm:text-5xl">{info.nombre}</h1>
           <p className="mt-4 max-w-lg text-suave">{info.intro}</p>

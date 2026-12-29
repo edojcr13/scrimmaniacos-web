@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient, getViewer } from "@/lib/supabase/server";
+import { BUCKET, CUADROS } from "@/lib/cuadros";
 import { JUEGOS, MAX_HEROES, esJuego } from "@/lib/labels";
 
 // ---------------------------------------------------------------------
@@ -457,4 +458,51 @@ export async function cambiarStaff(fd: FormData) {
   if (error) volver("/admin/staff", "error", mensaje(error));
   revalidatePath("/", "layout");
   volver("/admin/staff", "ok", dar ? "Listo, ya puede administrar." : "Se quitó el permiso.");
+}
+
+// ---------------------------------------------------------------------
+// Apariencia
+// ---------------------------------------------------------------------
+
+export async function cambiarDisenador(fd: FormData) {
+  await requerirSesion("/admin/apariencia");
+  const supabase = await createClient();
+  const dar = texto(fd, "permiso") === "si";
+  const { error } = await supabase.rpc("set_designer", { p_user: texto(fd, "user_id"), p_designer: dar });
+  if (error) volver("/admin/apariencia", "error", mensaje(error));
+  revalidatePath("/", "layout");
+  volver("/admin/apariencia", "ok", dar ? "Listo, ya puede cambiar las imágenes." : "Se quitó el permiso.");
+}
+
+type DatosCuadro = { slot: string; path: string; poster: string | null; contain: boolean; x: number; y: number };
+
+/** Archivos que ocupa hoy un cuadro, para borrarlos cuando dejan de usarse. */
+async function archivosDe(slot: string): Promise<string[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("site_media").select("path, poster").eq("slot", slot).maybeSingle();
+  return data ? [data.path, data.poster].filter(Boolean) : [];
+}
+
+export async function guardarCuadro(d: DatosCuadro): Promise<{ error?: string }> {
+  if (!CUADROS.some((c) => c.slot === d.slot)) return { error: "Ese cuadro no existe." };
+  const supabase = await createClient();
+  const antes = await archivosDe(d.slot);
+  const { error } = await supabase.rpc("set_site_media", {
+    p_slot: d.slot, p_path: d.path, p_poster: d.poster, p_contain: d.contain, p_x: Math.round(d.x), p_y: Math.round(d.y),
+  });
+  if (error) return { error: mensaje(error) };
+  const sobran = antes.filter((a) => a !== d.path && a !== d.poster);
+  if (sobran.length) await supabase.storage.from(BUCKET).remove(sobran);
+  revalidatePath("/", "layout");
+  return {};
+}
+
+export async function quitarCuadro(slot: string): Promise<{ error?: string }> {
+  const supabase = await createClient();
+  const antes = await archivosDe(slot);
+  const { error } = await supabase.rpc("clear_site_media", { p_slot: slot });
+  if (error) return { error: mensaje(error) };
+  if (antes.length) await supabase.storage.from(BUCKET).remove(antes);
+  revalidatePath("/", "layout");
+  return {};
 }

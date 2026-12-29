@@ -15,7 +15,7 @@ export default async function JugadorPage({ params }: { params: Promise<{ id: st
   const supabase = await createClient();
   const { data: perfil } = await supabase.from("profiles").select("*, player_games(*, player_heroes(hero, matches, win_rate, position))").eq("id", id).maybeSingle();
   if (!perfil) notFound();
-  const p = perfil as Profile & { player_games: (PlayerGame & { player_heroes: PlayerHero[] })[] };
+  const p = perfil as unknown as Profile & { player_games: (PlayerGame & { player_heroes: PlayerHero[] })[] };
 
   const [{ data: membresias }, { data: ranking }, { data: contacto }, viewer] = await Promise.all([
     supabase.from("team_members").select("role, team:teams(id, name, tag, game)").eq("user_id", id),
@@ -35,7 +35,7 @@ export default async function JugadorPage({ params }: { params: Promise<{ id: st
           <p className="flex flex-wrap items-center gap-2 text-sm text-suave">
             {p.country}
           </p>
-          <Contacto contacto={(contacto as PlayerContact | null) ?? undefined} conSesion={!!viewer} volver={`/jugadores/${id}`} />
+          <Contacto contacto={(contacto as unknown as PlayerContact | null) ?? undefined} conSesion={!!viewer} volver={`/jugadores/${id}`} />
         </div>
       </div>
 

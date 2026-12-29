@@ -22,7 +22,7 @@ export default async function FichaPage({ params }: { params: Promise<{ juego: s
     supabase.from("player_games").select("*, player_heroes(hero, matches, win_rate, position)").eq("user_id", viewer.user.id).eq("game", juego).maybeSingle(),
     supabase.from("player_contacts").select("*").eq("user_id", viewer.user.id).maybeSingle(),
   ]);
-  const ficha = data as (PlayerGame & { player_heroes: PlayerHero[] }) | null;
+  const ficha = data as unknown as (PlayerGame & { player_heroes: PlayerHero[] }) | null;
   const heroes = [...(ficha?.player_heroes ?? [])].sort((a, b) => a.position - b.position);
   const c = contacto as PlayerContact | null;
 

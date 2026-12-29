@@ -22,7 +22,7 @@ export default async function EquipoPage({ params }: { params: Promise<{ id: str
     getViewer(),
   ]);
   if (!equipo || !esJuego(equipo.game)) notFound();
-  const e = equipo as Team & { members: Miembro[] };
+  const e = equipo as unknown as Team & { members: Miembro[] };
   const miembros = [...e.members].sort((a, b) => ORDEN[a.role] - ORDEN[b.role]);
   const linea = (m: Miembro) => {
     const rol = m.profile.player_games.find((g) => g.game === e.game)?.role;

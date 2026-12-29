@@ -38,7 +38,8 @@ export default async function JugadoresPage({ params, searchParams }: Props) {
   const supabase = await createClient();
   const base = "*, player_heroes(hero, matches, win_rate, position), profile:profiles!inner(id, display_name, avatar_url, country, team_members(team:teams(id, name, tag, game)))";
   // El segundo cruce filtra por personaje sin recortar la lista que se muestra.
-  let consulta = supabase.from("player_games").select(heroe ? `${base}, filtro:player_heroes!inner(hero)` : base).eq("game", juego);
+  const columnas: string = heroe ? `${base}, filtro:player_heroes!inner(hero)` : base;
+  let consulta = supabase.from("player_games").select(columnas).eq("game", juego);
   if (heroe) consulta = consulta.ilike("filtro.hero", `%${heroe}%`);
   if (rol) consulta = consulta.eq("role", rol);
   if (q) consulta = consulta.ilike("profile.display_name", `%${q}%`);

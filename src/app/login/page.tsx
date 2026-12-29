@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import BotonGoogle from "./BotonGoogle";
 
@@ -17,6 +18,7 @@ export default function LoginPage() {
             <BotonGoogle />
           </Suspense>
         </div>
+        <p className="mt-4 text-xs text-suave">Al entrar aceptas nuestra <Link href="/privacidad" className="underline hover:text-texto">política de privacidad</Link>.</p>
       </div>
     </div>
   );

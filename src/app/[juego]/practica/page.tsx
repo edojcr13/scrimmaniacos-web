@@ -4,7 +4,7 @@ import Draft from "@/components/practica/Draft";
 import Seleccion from "@/components/practica/Seleccion";
 import { JUEGOS, esJuego } from "@/lib/labels";
 import { datosMoba, personajesDe } from "@/lib/catalogo";
-import { getFilasPersonajes } from "@/lib/supabase/personajes";
+import { getCruces, getFilasPersonajes } from "@/lib/supabase/personajes";
 
 export const metadata: Metadata = { title: "Práctica" };
 
@@ -12,7 +12,7 @@ export default async function PracticaPage({ params }: { params: Promise<{ juego
   const { juego } = await params;
   if (!esJuego(juego)) notFound();
   const { roles } = JUEGOS[juego];
-  const filas = await getFilasPersonajes(juego);
+  const [filas, cruces] = await Promise.all([getFilasPersonajes(juego), getCruces(juego)]);
 
   return (
     <div>
@@ -22,7 +22,7 @@ export default async function PracticaPage({ params }: { params: Promise<{ juego
           ? "Elige tus seis Pokémon y los del rival, y mira a quién conviene llevar al combate."
           : "Toca una casilla y elige al héroe por su imagen, o escógelo de la lista de abajo. Las sugerencias se ajustan a cada pick y ban."}
       </p>
-      {juego === "champions" ? <Seleccion lista={personajesDe(juego, filas)} /> : <Draft key={juego} clave={juego} lineas={roles} datos={datosMoba(juego, filas)} />}
+      {juego === "champions" ? <Seleccion lista={personajesDe(juego, filas)} /> : <Draft key={juego} clave={juego} lineas={roles} datos={datosMoba(juego, filas, cruces.datos)} />}
     </div>
   );
 }

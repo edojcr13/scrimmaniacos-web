@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { crucesPendientes, traerCruces } from "@/app/acciones";
 import LocalTime from "@/components/LocalTime";
 
-const LOTE = 4;
+const LOTE = 2;
 const pausa = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
 /** Trae de las estadísticas del juego quién castiga a quién, por partes y sin prisa. */

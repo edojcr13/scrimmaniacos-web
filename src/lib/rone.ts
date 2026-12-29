@@ -14,7 +14,7 @@ async function pedir(ruta: string, segundos: number): Promise<unknown> {
     try {
       const r = await fetch(s + ruta, {
         headers: { accept: "application/json", "user-agent": "ScrimManiacos/1.0 (https://www.scrimmaniacos.com; scrimmaniacos@gmail.com)" },
-        next: { revalidate: segundos }, signal: AbortSignal.timeout(12000),
+        next: { revalidate: segundos }, signal: AbortSignal.timeout(4000),
       });
       if (r.ok) {
         const j = (await r.json()) as { code?: number };

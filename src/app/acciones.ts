@@ -8,7 +8,8 @@ import { BUCKET_PERSONAJES, clave, limpiarHeroe, limpiarPokemon, nombresDeFabric
 import { Espera, cruceRone, heroesRone } from "@/lib/rone";
 import { getCruces, getFilasPersonajes } from "@/lib/supabase/personajes";
 import { CLASES_DATO, limpiarEdicion, type Clase } from "@/lib/champions/ediciones";
-import { ORIGINAL } from "@/lib/champions/servidor";
+import { limpiarEquipo, type Equipo } from "@/lib/champions/equipo";
+import { ORIGINAL, getBase } from "@/lib/champions/servidor";
 import { BUCKET, CUADROS } from "@/lib/cuadros";
 import { JUEGOS, MAX_HEROES, esJuego } from "@/lib/labels";
 import type { Juego } from "@/lib/types";
@@ -692,4 +693,29 @@ export async function guardarDatoChampions(clase: Clase, id: string, datos: obje
   if (error) return { error: mensaje(error) };
   revalidatePath("/champions", "layout");
   return {};
+}
+
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
+/** Crea o actualiza un equipo del constructor y devuelve su id. */
+export async function guardarEquipoChampions(e: Equipo): Promise<{ id?: string; error?: string }> {
+  if (!(await getViewer())) return { error: "Entra con tu cuenta para guardar equipos." };
+  const data = limpiarEquipo(e?.data, await getBase());
+  const name = typeof e?.name === "string" ? e.name.trim().slice(0, 40) : "";
+  if (!name) return { error: "Ponle un nombre al equipo." };
+  if (!data.length) return { error: "Agrega al menos un Pokémon." };
+  const fila = { name, format: e.format === "individual" ? "individual" : "dobles", shared: e.shared === true, data };
+  const supabase = await createClient();
+  const consulta = typeof e.id === "string" && UUID.test(e.id) ? supabase.from("champions_teams").update(fila).eq("id", e.id) : supabase.from("champions_teams").insert(fila);
+  const { data: hecha, error } = await consulta.select("id").maybeSingle();
+  if (error) return { error: mensaje(error) };
+  if (!hecha) return { error: "Ese equipo ya no existe. Usa «Guardar como nuevo»." };
+  return { id: hecha.id as string };
+}
+
+export async function borrarEquipoChampions(id: string): Promise<{ error?: string }> {
+  if (!UUID.test(id)) return { error: "Ese equipo ya no existe." };
+  const supabase = await createClient();
+  const { error } = await supabase.from("champions_teams").delete().eq("id", id);
+  return error ? { error: mensaje(error) } : {};
 }

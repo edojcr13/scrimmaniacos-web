@@ -63,7 +63,7 @@ export function roles(e: Especie, m: string[], b: Base): Razon[] {
 
 /** Movimientos que no sirven para medir el daño normal de un Pokémon. */
 const RAROS = new Set(["explosion", "selfdestruct", "mistyexplosion", "finalgambit", "focuspunch", "lastresort", "belch", "futuresight", "steelroller", "burnup", "dreameater", "snore", "synchronoise", "poltergeist", "superfang", "suckerpunch", "upperhand", "fakeout", "firstimpression", "fling", "beatup", "spitup", "doubleshock", "hyperspacefury", "naturalgift", "lashout", "avalanche", "payback", "assurance", "stompingtantrum", "temperflare", "eruption", "waterspout", "dragonenergy", "thunderclap", "round", "echoedvoice", "rollout", "iceball", "outrage", "petaldance", "thrash", "ragingfury", "uproar", "aurawheel"]);
-const usable = (id: string, m: Movimiento) => m.c !== "X" && !RAROS.has(id) && !m.x?.ohko && !m.x?.cae && !m.f.includes("recharge") && !m.f.includes("charge") && (m.a === 0 || m.a >= 80);
+export const usable = (id: string, m: Movimiento) => m.c !== "X" && !RAROS.has(id) && !m.x?.ohko && !m.x?.cae && !m.f.includes("recharge") && !m.f.includes("charge") && (m.a === 0 || m.a >= 80);
 
 /** Reparto de referencia para comparar: todo en su mejor ataque y Velocidad. */
 export function atacanteTipo(e: Especie, b: Base, hab?: string): Luchador {

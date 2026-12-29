@@ -24,7 +24,7 @@ Todo funciona con servicios **gratuitos**:
 - **Resultados**: un participante reporta (con un enlace a la captura, opcional) y el rival confirma o abre una disputa, que resuelve un admin. El ganador avanza solo de ronda.
 - **Scrims**: publicar una búsqueda de rival, aceptarla, publicar el marcador o cancelarla. Las horas se muestran en la zona horaria de cada visitante.
 - **Ranking por juego**: 3 puntos por serie ganada en torneos y 10 por título.
-- **Panel de admin** con las disputas abiertas.
+- **Panel de admin** con las disputas abiertas. En `/admin/staff` el dueño da o quita permisos y se ve el registro de cambios.
 
 La seguridad está dentro de la base de datos (Row Level Security y funciones). Nadie puede darse permisos de admin, reportar partidas ajenas ni confirmar su propio resultado, aunque manipule la web.
 

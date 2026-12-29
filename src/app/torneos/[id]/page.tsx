@@ -199,6 +199,7 @@ export default async function TorneoPage({ params }: { params: Promise<{ id: str
                 <SubmitButton className="btn-secundario">{t.status === "borrador" ? "Publicar (abrir inscripciones)" : "Ocultar (pasar a borrador)"}</SubmitButton>
               </form>
             )}
+            <Link href={`/torneos/${t.id}/editar`} className="btn-secundario">Editar torneo</Link>
             <form action={eliminarTorneo}>
               <input type="hidden" name="game" value={t.game} />
               <input type="hidden" name="tournament_id" value={t.id} />

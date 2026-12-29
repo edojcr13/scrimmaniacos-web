@@ -264,6 +264,32 @@ export async function crearTorneo(fd: FormData) {
   volver(`/torneos/${data.id}`, "ok", "Torneo creado con inscripciones abiertas.");
 }
 
+export async function editarTorneo(fd: FormData) {
+  const id = texto(fd, "tournament_id");
+  const ruta = `/torneos/${id}/editar`;
+  const { profile } = await requerirSesion(ruta);
+  if (!profile.is_admin) volver(`/torneos/${id}`, "error", "Solo la administración puede editar torneos.");
+  const supabase = await createClient();
+  const { data: actual } = await supabase.from("tournaments").select("status").eq("id", id).maybeSingle();
+  if (!actual) volver("/", "error", "Torneo no encontrado.");
+
+  // Con el bracket sorteado ya no se cambian los cupos ni el formato de las series.
+  const abierto = actual.status === "inscripciones" || actual.status === "borrador";
+  const { error } = await supabase
+    .from("tournaments")
+    .update({
+      name: texto(fd, "name"),
+      description: opcional(fd, "description"),
+      rules: opcional(fd, "rules"),
+      starts_at: opcional(fd, "starts_at"),
+      ...(abierto && { max_participants: entero(fd, "max_participants"), best_of: entero(fd, "best_of") }),
+    })
+    .eq("id", id);
+  if (error) volver(ruta, "error", mensaje(error));
+  revalidatePath("/", "layout");
+  volver(`/torneos/${id}`, "ok", "Torneo actualizado.");
+}
+
 export async function inscribirse(fd: FormData) {
   const id = texto(fd, "tournament_id");
   await requerirSesion(`/torneos/${id}`);
@@ -415,4 +441,18 @@ export async function cancelarScrim(fd: FormData) {
   if (error) volver(ruta, "error", mensaje(error));
   revalidatePath("/", "layout");
   volver(ruta, "ok", "Scrim cancelada.");
+}
+
+// ---------------------------------------------------------------------
+// Staff
+// ---------------------------------------------------------------------
+
+export async function cambiarStaff(fd: FormData) {
+  await requerirSesion("/admin/staff");
+  const supabase = await createClient();
+  const dar = texto(fd, "staff") === "si";
+  const { error } = await supabase.rpc("set_staff", { p_user: texto(fd, "user_id"), p_staff: dar });
+  if (error) volver("/admin/staff", "error", mensaje(error));
+  revalidatePath("/", "layout");
+  volver("/admin/staff", "ok", dar ? "Listo, ya puede administrar." : "Se quitó el permiso.");
 }

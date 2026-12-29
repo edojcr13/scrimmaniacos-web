@@ -34,6 +34,7 @@ export default async function ScrimsPage({ params }: { params: Promise<{ juego: 
   const supabase = await createClient();
   const viewer = await getViewer();
   const yo = viewer?.user.id;
+  const esAdmin = !!viewer?.profile.is_admin;
   const ahora = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
 
   const [{ data: abiertas }, { data: resultados }, { data: mias }, { data: equipos }] = await Promise.all([
@@ -96,10 +97,10 @@ export default async function ScrimsPage({ params }: { params: Promise<{ juego: 
                     </div>
                     {!yo ? (
                       <Link href={login} className="btn-secundario px-3 py-1.5 text-xs">Entrar para aceptar</Link>
-                    ) : propia ? (
+                    ) : propia || esAdmin ? (
                       <form action={cancelarScrim}>
                         <input type="hidden" name="scrim_id" value={s.id} /><input type="hidden" name="game" value={juego} />
-                        <SubmitButton className="btn-peligro px-3 py-1.5 text-xs">Retirar</SubmitButton>
+                        <SubmitButton className="btn-peligro px-3 py-1.5 text-xs" confirmar={propia ? undefined : "¿Cancelar la scrim de este equipo?"}>{propia ? "Retirar" : "Cancelar"}</SubmitButton>
                       </form>
                     ) : s.host_team_id ? (
                       opciones.length ? (

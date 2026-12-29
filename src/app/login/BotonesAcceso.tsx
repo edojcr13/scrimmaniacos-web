@@ -4,8 +4,8 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-type Proveedor = "google" | "discord";
-const NOMBRE: Record<Proveedor, string> = { google: "Google", discord: "Discord" };
+type Proveedor = "google" | "discord" | "twitch";
+const NOMBRE: Record<Proveedor, string> = { google: "Google", discord: "Discord", twitch: "Twitch" };
 
 export default function BotonesAcceso() {
   const params = useSearchParams();
@@ -39,6 +39,9 @@ export default function BotonesAcceso() {
       </button>
       <button onClick={() => entrar("discord")} disabled={!!cargando} className="btn w-full bg-[#4752c4] py-3 text-white hover:bg-[#3c45a5]">
         {cargando === "discord" ? "Conectando…" : "Continuar con Discord"}
+      </button>
+      <button onClick={() => entrar("twitch")} disabled={!!cargando} className="btn w-full bg-[#772ce8] py-3 text-white hover:bg-[#5c16c5]">
+        {cargando === "twitch" ? "Conectando…" : "Continuar con Twitch"}
       </button>
       {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
     </div>

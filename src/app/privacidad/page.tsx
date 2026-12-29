@@ -24,7 +24,7 @@ export default function PrivacidadPage() {
       <p>Scrim Maniacos es una comunidad de jugadores de Latinoamérica. Aquí explicamos qué datos guardamos, para qué y quién puede verlos.</p>
 
       <Bloque titulo="Qué datos guardamos">
-        <p><b>De tu cuenta de Google o Discord:</b> nombre, correo y foto de perfil. Los usamos solo para crear tu cuenta e iniciar sesión. No vemos tu contraseña ni accedemos a tus mensajes, contactos, servidores o archivos.</p>
+        <p><b>De tu cuenta de Google, Discord o Twitch:</b> nombre, correo y foto de perfil. Los usamos solo para crear tu cuenta e iniciar sesión. No vemos tu contraseña ni accedemos a tus mensajes, contactos, servidores o archivos.</p>
         <p><b>Lo que tú escribes:</b> nick, país, descripción, fichas de juego, equipos, inscripciones, scrims y resultados. Discord y WhatsApp son opcionales.</p>
       </Bloque>
 
@@ -41,7 +41,7 @@ export default function PrivacidadPage() {
 
       <Bloque titulo="Cómo cambiar o borrar tus datos">
         <p>Puedes editar tu perfil y quitar tus fichas cuando quieras. Para borrar tu cuenta y tus datos, escribe a <a href={`mailto:${CORREO}`} className="text-acento hover:underline">{CORREO}</a> desde el correo con el que te registraste.</p>
-        <p>También puedes retirar el acceso de Scrim Maniacos desde la configuración de tu cuenta de Google o Discord.</p>
+        <p>También puedes retirar el acceso de Scrim Maniacos desde la configuración de tu cuenta de Google, Discord o Twitch.</p>
       </Bloque>
 
       <Bloque titulo="Menores de edad">

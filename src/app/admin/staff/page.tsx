@@ -73,7 +73,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
       {esDueno && (
         <section>
           <h2 className="mb-3 font-semibold">Agregar a alguien</h2>
-          <p className="mb-3 text-sm text-suave">Primero debe entrar a la web con Google o Discord. Después búscalo por su nombre visible o su usuario.</p>
+          <p className="mb-3 text-sm text-suave">Primero debe entrar a la web con Google, Discord o Twitch. Después búscalo por su nombre visible o su usuario.</p>
           <form className="mb-4 flex gap-3">
             <input name="q" defaultValue={q} required className="input" placeholder="Nombre o usuario" aria-label="Nombre o usuario" />
             <button className="btn-secundario">Buscar</button>

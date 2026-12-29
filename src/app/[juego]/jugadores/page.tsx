@@ -8,7 +8,7 @@ import Estadisticas from "@/components/Estadisticas";
 import Vacio from "@/components/Vacio";
 import { PERSONAJES } from "@/lib/personajes";
 import { JUEGOS, PAISES, esJuego } from "@/lib/labels";
-import type { PlayerContact, PlayerGame, PlayerHero, Profile, Team } from "@/lib/types";
+import type { Ambito, PlayerContact, PlayerGame, PlayerHero, Profile, Team } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Jugadores" };
 
@@ -16,7 +16,7 @@ type Fila = PlayerGame & {
   player_heroes: PlayerHero[];
   profile: Pick<Profile, "id" | "display_name" | "avatar_url" | "country"> & { team_members: { team: Pick<Team, "id" | "name" | "tag" | "game"> | null }[] };
 };
-type Filtros = { q?: string; rol?: string; heroe?: string; pais?: string; wr?: string; partidas?: string; busca?: string; orden?: string };
+type Filtros = { q?: string; rol?: string; heroe?: string; pais?: string; wr?: string; partidas?: string; busca?: string; orden?: string; datos?: string };
 type Props = { params: Promise<{ juego: string }>; searchParams: Promise<Filtros> };
 
 const limpio = (s?: string) => (typeof s === "string" ? s.replace(/[%_,()*\\"]/g, "").trim() : "");
@@ -33,21 +33,24 @@ export default async function JugadoresPage({ params, searchParams }: Props) {
   const pais = PAISES.find((p) => p === f.pais);
   const wr = positivo(f.wr);
   const partidas = positivo(f.partidas);
+  const ambito: Ambito = f.datos === "temporada" ? "temporada" : "general";
+  const colWr = ambito === "temporada" ? "season_win_rate" : "win_rate";
+  const colPartidas = ambito === "temporada" ? "season_matches" : "matches";
   const hayFiltros = !!(q || rol || heroe || pais || wr || partidas || f.busca);
 
   const supabase = await createClient();
-  const base = "*, player_heroes(hero, matches, win_rate, position), profile:profiles!inner(id, display_name, avatar_url, country, team_members(team:teams(id, name, tag, game)))";
+  const base = "*, player_heroes(scope, hero, matches, win_rate, position), profile:profiles!inner(id, display_name, avatar_url, country, team_members(team:teams(id, name, tag, game)))";
   // El segundo cruce filtra por personaje sin recortar la lista que se muestra.
   const columnas: string = heroe ? `${base}, filtro:player_heroes!inner(hero)` : base;
   let consulta = supabase.from("player_games").select(columnas).eq("game", juego);
-  if (heroe) consulta = consulta.ilike("filtro.hero", `%${heroe}%`);
+  if (heroe) consulta = consulta.ilike("filtro.hero", `%${heroe}%`).eq("filtro.scope", ambito);
   if (rol) consulta = consulta.eq("role", rol);
   if (q) consulta = consulta.ilike("profile.display_name", `%${q}%`);
   if (pais) consulta = consulta.eq("profile.country", pais);
-  if (wr) consulta = consulta.gte("win_rate", wr);
-  if (partidas) consulta = consulta.gte("matches", partidas);
+  if (wr) consulta = consulta.gte(colWr, wr);
+  if (partidas) consulta = consulta.gte(colPartidas, partidas);
   if (f.busca) consulta = consulta.eq("looking_for_team", true);
-  const columna = f.orden === "partidas" ? "matches" : f.orden === "recientes" ? "created_at" : "win_rate";
+  const columna = f.orden === "partidas" ? colPartidas : f.orden === "recientes" ? "updated_at" : colWr;
   const [{ data, error }, viewer] = await Promise.all([
     consulta.order(columna, { ascending: false, nullsFirst: false }).limit(60),
     getViewer(),
@@ -86,6 +89,12 @@ export default async function JugadoresPage({ params, searchParams }: Props) {
             {PAISES.map((p) => <option key={p}>{p}</option>)}
           </select>
         </Campo>
+        <Campo id="datos" texto="Estadísticas de">
+          <select id="datos" name="datos" defaultValue={ambito} className="input">
+            <option value="general">General</option>
+            <option value="temporada">Temporada actual</option>
+          </select>
+        </Campo>
         <Campo id="wr" texto="Victorias, mínimo %"><input id="wr" name="wr" type="number" min={0} max={100} defaultValue={wr} className="input" /></Campo>
         <Campo id="partidas" texto="Partidas, mínimo"><input id="partidas" name="partidas" type="number" min={0} defaultValue={partidas} className="input" /></Campo>
         <Campo id="orden" texto="Ordenar por">
@@ -122,7 +131,7 @@ export default async function JugadoresPage({ params, searchParams }: Props) {
                   </div>
                   {j.looking_for_team && <span className="shrink-0 rounded bg-emerald-400 px-2 py-0.5 text-xs font-bold text-black">Busca equipo</span>}
                 </div>
-                <Estadisticas ficha={j} heroes={j.player_heroes} personajes={personajes} />
+                <Estadisticas ambito={ambito} ficha={j} heroes={j.player_heroes} personajes={personajes} />
                 <div className="space-y-1 border-t border-borde pt-3 text-sm">
                   <p>
                     <span className="text-suave">Equipo:</span>{" "}

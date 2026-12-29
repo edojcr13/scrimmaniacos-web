@@ -20,11 +20,17 @@ export type PlayerGame = {
   game_id: string | null;
   matches: number | null;
   win_rate: number | null;
+  season_matches: number | null;
+  season_win_rate: number | null;
+  updated_at: string;
   clan: string | null;
   looking_for_team: boolean;
 };
 
-export type PlayerHero = { hero: string; matches: number | null; win_rate: number | null; position: number };
+/** Números de la temporada en curso o de todo el historial. */
+export type Ambito = "temporada" | "general";
+
+export type PlayerHero = { scope: Ambito; hero: string; matches: number | null; win_rate: number | null; position: number };
 
 export type PlayerContact = { user_id: string; discord: string | null; whatsapp: string | null };
 

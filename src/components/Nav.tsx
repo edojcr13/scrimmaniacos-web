@@ -1,36 +1,30 @@
+import Image from "next/image";
 import Link from "next/link";
 import { getViewer } from "@/lib/supabase/server";
 import { cerrarSesion } from "@/app/acciones";
+import { JUEGOS, LISTA_JUEGOS } from "@/lib/labels";
 import Avatar from "./Avatar";
-
-const enlaces = [
-  { href: "/torneos", texto: "Torneos" },
-  { href: "/scrims", texto: "Scrims" },
-  { href: "/equipos", texto: "Equipos" },
-  { href: "/jugadores", texto: "Jugadores" },
-  { href: "/ranking", texto: "Ranking" },
-];
+import EnlaceActivo from "./EnlaceActivo";
 
 export default async function Nav() {
   const viewer = await getViewer();
 
   return (
-    <header className="sticky top-0 z-20 border-b border-borde bg-fondo/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-        <Link href="/" className="font-display text-xl font-bold tracking-wide">
-          SCRIM<span className="text-acento">MANÍACOS</span>
+    <header className="sticky top-0 z-20 border-b border-borde bg-fondo/95 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3">
+        <Link href="/" className="flex items-center gap-3 font-display text-base font-black tracking-wide sm:text-lg">
+          <span className="flex size-12 items-center justify-center rounded-lg border border-borde bg-black p-1">
+            <Image src="/logo-sm.webp" alt="" width={400} height={236} priority unoptimized className="w-full" />
+          </span>
+          <span>SCRIM <span className="text-acento">MANIACOS</span></span>
         </Link>
-        <nav className="order-3 flex w-full gap-4 overflow-x-auto text-sm text-suave sm:order-none sm:w-auto">
-          {enlaces.map((e) => (
-            <Link key={e.href} href={e.href} className="whitespace-nowrap hover:text-texto">
-              {e.texto}
-            </Link>
+        <nav aria-label="Juegos" className="order-3 flex w-full gap-5 text-sm font-semibold text-suave sm:order-none sm:w-auto">
+          {LISTA_JUEGOS.map((j) => (
+            <span key={j} data-juego={j}>
+              <EnlaceActivo href={`/${j}`} className="hover:text-texto aria-[current=page]:text-acento">{JUEGOS[j].corto}</EnlaceActivo>
+            </span>
           ))}
-          {viewer?.profile.is_admin && (
-            <Link href="/admin" className="whitespace-nowrap text-acento hover:text-yellow-300">
-              Admin
-            </Link>
-          )}
+          {viewer?.profile.is_admin && <EnlaceActivo href="/admin" className="hover:text-texto aria-[current=page]:text-acento">Admin</EnlaceActivo>}
         </nav>
         <div className="ml-auto flex items-center gap-3">
           {viewer ? (
@@ -44,9 +38,7 @@ export default async function Nav() {
               </form>
             </>
           ) : (
-            <Link href="/login" className="btn-primario">
-              Entrar
-            </Link>
+            <Link href="/login" className="btn-primario">Entrar</Link>
           )}
         </div>
       </div>

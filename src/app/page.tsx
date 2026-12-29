@@ -1,83 +1,38 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
-import GameBadge from "@/components/GameBadge";
-import LocalTime from "@/components/LocalTime";
-import { ESTADO_TORNEO } from "@/lib/labels";
-import type { Scrim, Tournament } from "@/lib/types";
+import Emblema from "@/components/Emblema";
+import { JUEGOS, LISTA_JUEGOS } from "@/lib/labels";
 
-export default async function Inicio() {
-  const supabase = await createClient();
-  const [{ data: torneos }, { data: scrims }, { count: jugadores }, { count: equipos }] = await Promise.all([
-    supabase.from("tournaments").select("*").in("status", ["inscripciones", "en_curso"]).order("starts_at", { ascending: true, nullsFirst: false }).limit(4),
-    supabase.from("scrims").select("*, host_team:teams!scrims_host_team_id_fkey(name, tag)").eq("status", "abierta").gte("scheduled_at", new Date().toISOString()).order("scheduled_at").limit(5),
-    supabase.from("profiles").select("*", { count: "exact", head: true }),
-    supabase.from("teams").select("*", { count: "exact", head: true }),
-  ]);
-
+export default function Portada() {
   return (
-    <div className="space-y-12">
-      <section className="relative overflow-hidden rounded-2xl border border-borde bg-gradient-to-br from-violeta/30 via-panel to-fondo p-8 sm:p-12">
-        <p className="text-sm font-semibold tracking-widest text-acento uppercase">Pokémon UNITE · Pokémon Champions</p>
-        <h1 className="mt-3 max-w-2xl font-display text-4xl leading-tight font-bold sm:text-5xl">
-          La casa de la escena competitiva de Pokémon en Latinoamérica
+    <div className="py-4 sm:py-8">
+      <header className="mx-auto mb-10 max-w-3xl text-center sm:mb-14">
+        <p className="font-rotulo text-lg font-bold text-violet-300">Temporada competitiva {new Date().getFullYear()}</p>
+        <h1 className="mt-3 font-display text-3xl leading-tight font-black text-balance uppercase sm:text-5xl">
+          ¿Qué juego <span className="bg-linear-to-r from-white via-acento to-purple-500 bg-clip-text text-transparent">escoges?</span>
         </h1>
-        <p className="mt-4 max-w-xl text-suave">
-          Arma tu equipo, consigue scrims todos los días, inscríbete en torneos y sube en el ranking.
-        </p>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/torneos" className="btn-primario">Ver torneos</Link>
-          <Link href="/scrims" className="btn-secundario">Buscar scrim</Link>
-          <Link href="/equipos/nuevo" className="btn-secundario">Crear equipo</Link>
-        </div>
-        <dl className="mt-8 flex gap-8 text-sm">
-          <div><dt className="text-suave">Jugadores</dt><dd className="font-display text-2xl font-bold">{jugadores ?? 0}</dd></div>
-          <div><dt className="text-suave">Equipos</dt><dd className="font-display text-2xl font-bold">{equipos ?? 0}</dd></div>
-        </dl>
-      </section>
+        <p className="mt-4 text-suave sm:text-lg">Batalla por la gloria. Selecciona tu arena competitiva.</p>
+      </header>
 
-      <section>
-        <div className="mb-4 flex items-end justify-between">
-          <h2 className="titulo">Torneos activos</h2>
-          <Link href="/torneos" className="text-sm text-acento hover:underline">Ver todos</Link>
-        </div>
-        {torneos?.length ? (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {(torneos as Tournament[]).map((t) => (
-              <Link key={t.id} href={`/torneos/${t.id}`} className="card block p-5 transition hover:border-violeta">
-                <div className="flex items-center gap-2"><GameBadge game={t.game} /><span className="text-xs text-suave">{ESTADO_TORNEO[t.status]}</span></div>
-                <h3 className="mt-2 text-lg font-semibold">{t.name}</h3>
-                <p className="mt-1 text-sm text-suave">
-                  {t.mode === "equipos" ? "Por equipos" : "Individual"} · Bo{t.best_of}
-                  {t.starts_at && <> · <LocalTime iso={t.starts_at} /></>}
-                </p>
-              </Link>
-            ))}
-          </div>
-        ) : (
-          <p className="card p-6 text-sm text-suave">Pronto anunciaremos el próximo torneo.</p>
-        )}
-      </section>
-
-      <section>
-        <div className="mb-4 flex items-end justify-between">
-          <h2 className="titulo">Scrims buscando rival</h2>
-          <Link href="/scrims" className="text-sm text-acento hover:underline">Publicar una</Link>
-        </div>
-        {scrims?.length ? (
-          <ul className="card divide-y divide-borde">
-            {(scrims as (Scrim & { host_team: { name: string; tag: string } | null })[]).map((s) => (
-              <li key={s.id} className="flex flex-wrap items-center gap-3 px-5 py-3 text-sm">
-                <GameBadge game={s.game} />
-                <span className="font-semibold">{s.host_team ? `[${s.host_team.tag}] ${s.host_team.name}` : "Jugador individual"}</span>
-                <span className="text-suave">Bo{s.best_of}</span>
-                <span className="ml-auto text-suave"><LocalTime iso={s.scheduled_at} /></span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="card p-6 text-sm text-suave">No hay scrims abiertas ahora. ¡Publica la primera!</p>
-        )}
-      </section>
+      <div className="grid gap-6 md:grid-cols-3">
+        {LISTA_JUEGOS.map((j) => (
+          <Link
+            key={j}
+            href={`/${j}`}
+            data-juego={j}
+            className="group relative flex flex-col items-center overflow-hidden rounded-2xl border border-borde border-t-4 border-t-acento bg-panel p-6 text-center transition duration-300 hover:-translate-y-2 hover:border-acento hover:shadow-[0_20px_45px_-10px] hover:shadow-acento/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-acento motion-reduce:transform-none"
+          >
+            <span className="mb-5 font-rotulo font-bold text-acento">{JUEGOS[j].etiqueta}</span>
+            <span className="mb-6 flex h-44 w-full items-center justify-center rounded-xl border border-borde bg-black/50">
+              <Emblema juego={j} className="size-32 text-acento transition-transform duration-300 group-hover:scale-110 motion-reduce:transform-none" />
+            </span>
+            <span className="font-display text-lg leading-snug font-bold text-balance lg:text-xl">{JUEGOS[j].nombre}</span>
+            <span className="mt-2 mb-6 text-sm text-suave">{JUEGOS[j].lema}</span>
+            <span className="mt-auto w-full rounded-xl border border-acento/40 bg-acento/10 py-3 font-rotulo text-base font-bold text-acento transition-colors group-hover:bg-acento group-hover:text-black">
+              Entrar a la arena
+            </span>
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }

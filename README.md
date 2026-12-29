@@ -1,6 +1,6 @@
-# Scrim Maníacos
+# Scrim Maniacos
 
-Plataforma competitiva de **Pokémon UNITE** y **Pokémon Champions** para Latinoamérica: perfiles de jugadores, equipos, torneos con sorteo de bracket, scrims, publicación de resultados y ranking.
+Plataforma competitiva de **Pokémon Champions**, **Honor of Kings** y **Mobile Legends: Bang Bang** para Latinoamérica. La portada deja elegir el juego y cada uno tiene su propia sección (`/champions`, `/hok`, `/mlbb`): perfiles de jugadores, equipos, torneos con sorteo de bracket, scrims, publicación de resultados y ranking.
 
 Todo funciona con servicios **gratuitos**:
 
@@ -13,10 +13,12 @@ Todo funciona con servicios **gratuitos**:
 ## Qué incluye
 
 - **Login con Google (Gmail)**: el perfil se crea solo al entrar por primera vez.
-- **Perfiles**: nick, usuario, país, juego principal, rol en UNITE, ID de entrenador y biografía.
+- **Perfiles**: nick, usuario, país, biografía y los juegos que practica, con su línea y su ID en cada uno.
+- **Fichas de jugador**: una por juego, con línea, partidas, % de victorias, hasta 5 personajes, clan y si busca equipo. Se filtran en `/[juego]/jugadores`. El contacto solo lo ven usuarios con sesión.
+- **Práctica**: simulador de draft para HoK y MLBB (datos en `src/lib/practica`) y selección de equipo para Champions.
 - **Equipos**: el creador es el capitán, invita con un código o enlace, cambia titulares y suplentes y expulsa integrantes. Cada jugador puede estar en un solo equipo por juego.
 - **Torneos** (los crean los administradores):
-  - Modalidad por equipos (UNITE exige al menos 5 integrantes) o individual (Champions).
+  - Modalidad por equipos (HoK y MLBB exigen al menos 5 integrantes) o individual (Champions).
   - Eliminación simple en Bo1, Bo3, Bo5 o Bo7.
   - **Sorteo aleatorio del bracket** con pases directos (byes) repartidos en el cuadro.
 - **Resultados**: un participante reporta (con un enlace a la captura, opcional) y el rival confirma o abre una disputa, que resuelve un admin. El ganador avanza solo de ronda.
@@ -46,8 +48,8 @@ Si ya tenías creado un cliente OAuth en Google Cloud, puedes reutilizarlo. Solo
 3. Copia el *Client ID* y el *Client Secret*.
 4. En Supabase → **Authentication → Sign In / Providers → Google**: actívalo y pega ambos valores.
 5. En Supabase → **Authentication → URL Configuration**:
-   - **Site URL**: `https://scrimmaniacos.com`
-   - **Redirect URLs**: `https://scrimmaniacos.com/**` y `http://localhost:3000/**`
+   - **Site URL**: `https://www.scrimmaniacos.com`
+   - **Redirect URLs**: `https://www.scrimmaniacos.com/**`, `https://scrimmaniacos.com/**` y `http://localhost:3000/**`
 
 ### 3. Publicar en Vercel
 
@@ -93,6 +95,8 @@ npm run dev                  # http://localhost:3000
 ```
 supabase/schema.sql      tablas, seguridad, bracket, resultados y ranking
 src/app/acciones.ts      acciones del servidor (formularios)
+src/app/[juego]          portada y listas de cada juego
+src/lib/labels.ts        datos de cada juego: nombre, formato y líneas
 src/app/torneos/[id]     página del torneo: inscripción, bracket, reportes, panel admin
 src/app/scrims           búsqueda, aceptación y resultados de scrims
 src/components/Bracket   dibujo del cuadro de eliminación

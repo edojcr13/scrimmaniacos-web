@@ -1,4 +1,4 @@
-export type Juego = "unite" | "champions";
+export type Juego = "champions" | "hok" | "mlbb";
 
 export type Profile = {
   id: string;
@@ -6,13 +6,26 @@ export type Profile = {
   display_name: string;
   avatar_url: string | null;
   country: string | null;
-  main_game: Juego | null;
-  unite_role: string | null;
-  trainer_id: string | null;
   bio: string | null;
   is_admin: boolean;
   created_at: string;
 };
+
+/** Un juego que practica un jugador, con su línea y su ID en ese juego. */
+export type PlayerGame = {
+  user_id: string;
+  game: Juego;
+  role: string | null;
+  game_id: string | null;
+  matches: number | null;
+  win_rate: number | null;
+  clan: string | null;
+  looking_for_team: boolean;
+};
+
+export type PlayerHero = { hero: string; matches: number | null; win_rate: number | null; position: number };
+
+export type PlayerContact = { user_id: string; discord: string | null; whatsapp: string | null };
 
 export type Team = {
   id: string;

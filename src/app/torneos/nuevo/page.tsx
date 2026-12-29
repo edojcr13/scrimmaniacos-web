@@ -4,14 +4,16 @@ import { getViewer } from "@/lib/supabase/server";
 import { crearTorneo } from "@/app/acciones";
 import DateTimeInput from "@/components/DateTimeInput";
 import SubmitButton from "@/components/SubmitButton";
+import { esJuego } from "@/lib/labels";
 import SelectorModo from "./SelectorModo";
 
 export const metadata: Metadata = { title: "Crear torneo" };
 
-export default async function NuevoTorneoPage() {
+export default async function NuevoTorneoPage({ searchParams }: { searchParams: Promise<{ juego?: string }> }) {
+  const { juego } = await searchParams;
   const viewer = await getViewer();
   if (!viewer) redirect("/login?next=/torneos/nuevo");
-  if (!viewer.profile.is_admin) redirect("/torneos?error=" + encodeURIComponent("Solo los administradores pueden crear torneos."));
+  if (!viewer.profile.is_admin) redirect("/?error=" + encodeURIComponent("Solo los administradores pueden crear torneos."));
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -21,7 +23,7 @@ export default async function NuevoTorneoPage() {
           <label className="label" htmlFor="name">Nombre</label>
           <input id="name" name="name" className="input" required minLength={3} maxLength={80} placeholder="Copa Maníacos #1" />
         </div>
-        <SelectorModo />
+        <SelectorModo inicial={esJuego(juego) ? juego : "champions"} />
         <div className="grid gap-5 sm:grid-cols-3">
           <div>
             <label className="label" htmlFor="best_of">Partidas por serie</label>

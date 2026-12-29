@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Política de privacidad", description: "Qué datos guarda Scrim Maniacos, quién los ve y cómo borrarlos." };
 
-const CORREO = "edojcr13@gmail.com";
+const CORREO = "scrimmaniacos@gmail.com";
 
 function Bloque({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (

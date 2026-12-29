@@ -9,6 +9,7 @@ export type Profile = {
   bio: string | null;
   is_admin: boolean;
   is_owner: boolean;
+  is_designer: boolean;
   created_at: string;
 };
 

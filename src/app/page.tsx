@@ -1,8 +1,11 @@
 import Link from "next/link";
+import Cuadro from "@/components/Cuadro";
 import Emblema from "@/components/Emblema";
 import { JUEGOS, LISTA_JUEGOS } from "@/lib/labels";
+import { getCuadros } from "@/lib/supabase/cuadros";
 
-export default function Portada() {
+export default async function Portada() {
+  const cuadros = await getCuadros();
   return (
     <div className="py-4 sm:py-8">
       <header className="mx-auto mb-10 max-w-3xl text-center sm:mb-14">
@@ -22,8 +25,10 @@ export default function Portada() {
             className="group relative flex flex-col items-center overflow-hidden rounded-2xl border border-borde border-t-4 border-t-acento bg-panel p-6 text-center transition duration-300 hover:-translate-y-2 hover:border-acento hover:shadow-[0_20px_45px_-10px] hover:shadow-acento/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-acento motion-reduce:transform-none"
           >
             <span className="mb-5 font-rotulo font-bold text-acento">{JUEGOS[j].etiqueta}</span>
-            <span className="mb-6 flex h-44 w-full items-center justify-center rounded-xl border border-borde bg-black/50">
-              <Emblema juego={j} className="size-32 text-acento transition-transform duration-300 group-hover:scale-110 motion-reduce:transform-none" />
+            <span className="mb-6 flex aspect-video w-full items-center justify-center overflow-hidden rounded-xl border border-borde bg-black/50">
+              <Cuadro medio={cuadros[`portada-${j}`]} className="transition-transform duration-300 group-hover:scale-105 motion-reduce:transform-none">
+                <Emblema juego={j} className="size-32 text-acento transition-transform duration-300 group-hover:scale-110 motion-reduce:transform-none" />
+              </Cuadro>
             </span>
             <span className="font-display text-lg leading-snug font-bold text-balance lg:text-xl">{JUEGOS[j].nombre}</span>
             <span className="mt-2 mb-6 text-sm text-suave">{JUEGOS[j].lema}</span>

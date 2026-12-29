@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { POKEMON, TIPOS, eficacia, type Miembro, type Tipo } from "@/lib/practica/pokemon";
+import { DistintivoPokemon } from "./Distintivo";
 import Quiz from "./Quiz";
 
 type Equipos = { yo: Miembro[]; rival: Miembro[] };
@@ -55,10 +56,13 @@ export default function Seleccion() {
       <div className="space-y-2">
         {e[lado].map((m, i) => (
           <div key={i} className="grid grid-cols-2 gap-2 sm:grid-cols-[1.4fr_1fr_1fr]">
-            <input
-              className="input col-span-2 sm:col-span-1" list="pokemon" autoComplete="off" value={m.n} placeholder={`Pokémon ${i + 1}`} aria-label={`${titulo}, Pokémon ${i + 1}`}
+            <div className="col-span-2 flex items-center gap-2 sm:col-span-1">
+              <DistintivoPokemon nombre={m.n} t1={m.t1} t2={m.t2} size={36} />
+              <input
+              className="input" list="pokemon" autoComplete="off" value={m.n} placeholder={`Pokémon ${i + 1}`} aria-label={`${titulo}, Pokémon ${i + 1}`}
               onChange={(ev) => { const n = ev.target.value, t = POKEMON[n]; poner(lado, i, t ? { n, t1: t[0], t2: t[1] } : { n }); }}
-            />
+              />
+            </div>
             {(["t1", "t2"] as const).map((k) => (
               <select key={k} className="input" value={m[k]} aria-label={`${k === "t1" ? "Primer" : "Segundo"} tipo de ${m.n || `Pokémon ${i + 1}`}`} onChange={(ev) => poner(lado, i, { [k]: ev.target.value as Tipo | "" })}>
                 <option value="">{k === "t1" ? "Tipo" : "Sin segundo tipo"}</option>
@@ -85,7 +89,8 @@ export default function Seleccion() {
         {yo.length && rival.length ? (
           <ol className="card divide-y divide-borde">
             {orden.map(({ m, fuerte, debil }, i) => (
-              <li key={i} className={`flex flex-wrap items-baseline gap-x-4 gap-y-1 px-5 py-3 text-sm ${i < cuantos ? "" : "opacity-55"}`}>
+              <li key={i} className={`flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3 text-sm ${i < cuantos ? "" : "opacity-55"}`}>
+                <DistintivoPokemon nombre={m.n} t1={m.t1} t2={m.t2} />
                 <span className="w-32 font-rotulo text-lg font-bold">{nombre(m)}</span>
                 <span className={i < cuantos ? "font-semibold text-acento" : "text-suave"}>{i < cuantos ? "Llévalo" : "Déjalo fuera"}</span>
                 <span className="text-suave">{fuerte.length ? `Golpea fuerte a ${y(fuerte.map(nombre))}. ` : ""}{debil.length ? `Sufre contra ${y(debil.map(nombre))}.` : "Nadie lo golpea con ventaja."}</span>

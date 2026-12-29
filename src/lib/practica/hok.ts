@@ -2,7 +2,7 @@ import { construir, type DatosMoba } from "./moba";
 
 export const HOK: DatosMoba = {
   sinRepetir: true,
-  notas: ["Tiers y counters de la lista del 26 de diciembre de 2026 (Temporada 17). Victorias en ranked al 18 de diciembre, antes del parche.", "El tipo de daño, la primera línea y el control son clasificación propia."],
+  notas: ["Tiers y counters de la lista del 26 de diciembre de 2026 (Temporada 17). Victorias en ranked al 18 de diciembre, antes del parche.", "El tipo de daño, la primera línea y el control son clasificación propia. El color indica la clase principal."],
   fuentes: [{ texto: "hokstats.gg", url: "https://hokstats.gg/tier-list/" }, { texto: "BitTopup", url: "https://bittopup.com/article/hok-tier-list-season-17-win-rate-bans" }],
   heroes: construir({
     lineaMagica: "mid",
@@ -155,6 +155,14 @@ export const HOK: DatosMoba = {
     ["Ziya", "Biron, Charlotte, Yao", "Diaochan, Ying, Zilong"],
     ],
     wr: "Lian Po 52.0, Dun 51.4, Mi Yue 50.9, Xiang Yu 50.8, Sun Ce 50.7, Li Xin 50.7, Umbrosa 50.3, Chicha 50.2, Kaizer 50.0, Arthur 49.8, Devara 49.2, Biron 48.4, Lu Bu 47.9, Arke 53.1, Butterfly 50.8, Dian Wei 49.2, Musashi 48.9, Lam 48.4, Augran 47.8, Wukong 47.0, Nuwa 53.5, Dr Bian 52.0, Kongming 50.8, Lady Zhen 50.6, Angela 50.4, Wang Zhaojun 50.0, Liang 50.0, Mozi 49.8, Daji 49.7, Heino 48.5, Diaochan 48.1, Xiao Qiao 47.8, Milady 47.5, Haya 47.0, Erin 52.7, Garo 52.4, Alessio 52.0, Di Renjie 51.6, Chano 51.0, Hou Yi 50.8, Marco Polo 50.4, Shouyue 50.2, Consort Yu 50.1, Lady Sun 50.0, Luara 49.5, Ao'yin 49.0, Fang 49.0, Luban No.7 48.4, Arli 46.7, Zhang Fei 52.4, Cai Yan 52.0, Da Qiao 50.8, Dyadia 49.6, Yaria 49.3, Liu Shan 49.3, Kui 49.3, Donghuang 48.1, Dolia 47.3",
+    clases: {
+      tirador: "Agudo, Alessio, Ao'yin, Arli, Chano, Consort Yu, Di Renjie, Erin, Fang, Flowborn (Marksman), Garo, Hou Yi, Huang Zhong, Lady Sun, Luara, Luban No.7, Marco Polo, Meng Ya, Shouyue",
+      soporte: "Cai Yan, Da Qiao, Dolia, Dyadia, Guiguzi, Ming, Sakeer, Sun Bin, Yaria, Zhuangzi, Annette, Flowborn (Roamer)",
+      tanque: "Arthur, Ata, Bai Qi, Donghuang, Dun, Dunshan, Kui, Flowborn (Tank), Lapulapu, Lian Po, Liu Bang, Liu Shan, Xiang Yu, Zhang Fei",
+      asesino: "Arke, Augran, Butterfly, Cirrus, Feyd, Gao Changgong, Han Xin, Jing, Lam, Li Bai, Nakoruru, Pei, Sima Yi, Ukyo Tachibana, Wukong, Xuance, Yango, Ying, Zilong, Flowborn (Assassin)",
+      mago: "Angela, Daji, Diaochan, Dr Bian, Flowborn (Mage), Gan & Mo, Gao, Garuda, Haya, Heino, Kongming, Lady Zhen, Liang, Lorion, Mai Shiranui, Mi Yue, Milady, Mozi, Nuwa, Shangguan, Shi, Wang Zhaojun, Wang Wei, Xiao Qiao, Yixing, Yuhuan, Zhou Yu, Ziya",
+      luchador: "Allain, Athena, Biron, Charlotte, Chicha, Devara, Dharma, Dian Wei, Fatih, Florentino, Fuzi, Guan Yu, Kaizer, Li Xin, Liu Bei, Lu Bu, Luna, Mayene, Menki, Mulan, Musashi, Nezha, Sun Ce, Umbrosa, Wuyan, Yao, Yang Jian",
+    },
     magicos: "Sima Yi, Luna, Mi Yue, Zhuangzi, Donghuang, Dyadia, Cai Yan, Dolia, Da Qiao, Yaria, Kui, Ming, Sakeer, Guiguzi, Sun Bin, Annette, Liu Bang",
     sinTipo: "Ata, Menki, Devara, Umbrosa, Lapulapu, Flowborn (Roamer), Fatih",
     frente: "Dun, Lian Po, Arthur, Sun Ce, Xiang Yu, Bai Qi, Liu Bang, Flowborn (Tank), Dunshan, Zhang Fei, Donghuang, Zhuangzi, Liu Shan, Menki, Ata, Biron, Dharma, Wuyan, Lapulapu, Kaizer, Lu Bu",

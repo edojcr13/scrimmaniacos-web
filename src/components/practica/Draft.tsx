@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { DatosMoba, Heroe } from "@/lib/practica/moba";
+import { DistintivoHeroe, LeyendaClases } from "./Distintivo";
 import Quiz from "./Quiz";
 
 type Lado = "u" | "r";
@@ -122,10 +123,11 @@ export default function Draft({ datos, lineas, clave }: { datos: DatosMoba; line
         <button
           key={k + i} onClick={() => setSel(activa && sel ? null : { s, k, i })} aria-pressed={activa}
           aria-label={`${k === "b" ? "Ban" : "Pick"} ${i + 1} de ${NOMBRE[s]}: ${n ?? "vacío"}`}
-          className={`${k === "b" ? "min-h-11 px-1 text-xs" : "flex min-h-14 w-full items-center justify-between gap-2 px-3 text-left"} min-w-0 rounded-md font-semibold ${n ? (k === "b" ? "bg-black/60 text-white/80 line-through" : "bg-white text-black") : "bg-black/35 text-white/80"} ${activa ? "outline-3 -outline-offset-1 outline-white" : ""}`}
+          className={`${k === "b" ? "min-h-11 px-1 text-xs" : "flex min-h-14 w-full items-center justify-between gap-2 px-2 text-left sm:px-3"} min-w-0 rounded-md font-semibold ${n ? (k === "b" ? "bg-black/60 text-white/80 line-through" : "bg-white text-black") : "bg-black/35 text-white/80"} ${activa ? "outline-3 -outline-offset-1 outline-white" : ""}`}
         >
-          <span className={k === "p" ? "min-w-0 font-rotulo text-lg leading-tight font-bold wrap-anywhere sm:text-xl" : "wrap-anywhere"}>{n ?? (k === "b" ? "Ban" : `Pick ${i + 1}`)}</span>
-          {l && <span className="shrink-0 text-xs">{lineas[l]}</span>}
+          {k === "p" && n && <DistintivoHeroe nombre={n} clase={H.get(n)?.clase} size={36} />}
+          <span className={k === "p" ? "min-w-0 flex-1 font-rotulo text-base leading-tight font-bold wrap-anywhere sm:text-xl" : "wrap-anywhere"}>{n ?? (k === "b" ? "Ban" : `Pick ${i + 1}`)}{l && <span className="block font-sans text-xs font-medium sm:hidden">{lineas[l]}</span>}</span>
+          {l && <span className="hidden shrink-0 text-xs sm:inline">{lineas[l]}</span>}
         </button>
       );
     };
@@ -187,7 +189,7 @@ export default function Draft({ datos, lineas, clave }: { datos: DatosMoba; line
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
             {sugerencias.map(({ h, r: razones }) => (
               <button key={h.n} onClick={() => elegir(h.n)} className="card p-4 text-left hover:border-acento">
-                <span className="block font-rotulo text-xl leading-tight font-bold">{h.n}</span>
+                <span className="flex items-center gap-3 font-rotulo text-xl leading-tight font-bold"><DistintivoHeroe nombre={h.n} clase={h.clase} size={40} />{h.n}</span>
                 <span className="mt-1 block text-xs text-suave">{h.l.map((l) => lineas[l]).join(", ")}, tier {h.tier}{h.wr && `, ${h.wr.toFixed(1)} %`}</span>
                 {razones.map((x) => <span key={x} className="mt-1 block text-sm">{x}</span>)}
               </button>
@@ -205,10 +207,11 @@ export default function Draft({ datos, lineas, clave }: { datos: DatosMoba; line
               <button key={l} aria-pressed={linea === l} onClick={() => setLinea(l)} className={`rounded-lg px-3 py-2 text-sm ${linea === l ? "bg-acento font-semibold text-black" : "bg-white/5 text-suave hover:text-texto"}`}>{l ? lineas[l] : "Todas"}</button>
             ))}
           </div>
-          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+          <LeyendaClases usadas={datos.heroes.flatMap((h) => (h.clase ? [h.clase] : []))} />
+          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
             {vistos.map((h) => (
               <button key={h.n} disabled={!libre(h.n, turno)} onClick={() => elegir(h.n)} className="flex min-h-11 items-center justify-between gap-2 rounded-md bg-panel px-3 text-left text-sm font-semibold hover:bg-white/10 disabled:line-through disabled:opacity-35">
-                <span className="min-w-0 wrap-anywhere">{h.n}</span><span className="text-xs text-suave">{h.tier === "N" ? "nuevo" : h.tier}</span>
+                <DistintivoHeroe nombre={h.n} clase={h.clase} /><span className="min-w-0 flex-1 wrap-anywhere">{h.n}</span><span className="text-xs text-suave">{h.tier === "N" ? "nuevo" : h.tier}</span>
               </button>
             ))}
           </div>

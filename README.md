@@ -1,4 +1,4 @@
-# Scrim Maníacos
+# Scrim Maniacos
 
 Plataforma competitiva de **Pokémon Champions**, **Honor of Kings** y **Mobile Legends: Bang Bang** para Latinoamérica. La portada deja elegir el juego y cada uno tiene su propia sección (`/champions`, `/hok`, `/mlbb`): perfiles de jugadores, equipos, torneos con sorteo de bracket, scrims, publicación de resultados y ranking.
 
@@ -14,6 +14,8 @@ Todo funciona con servicios **gratuitos**:
 
 - **Login con Google (Gmail)**: el perfil se crea solo al entrar por primera vez.
 - **Perfiles**: nick, usuario, país, biografía y los juegos que practica, con su línea y su ID en cada uno.
+- **Fichas de jugador**: una por juego, con línea, partidas, % de victorias, hasta 5 personajes, clan y si busca equipo. Se filtran en `/[juego]/jugadores`. El contacto solo lo ven usuarios con sesión.
+- **Práctica**: simulador de draft para HoK y MLBB (datos en `src/lib/practica`) y selección de equipo para Champions.
 - **Equipos**: el creador es el capitán, invita con un código o enlace, cambia titulares y suplentes y expulsa integrantes. Cada jugador puede estar en un solo equipo por juego.
 - **Torneos** (los crean los administradores):
   - Modalidad por equipos (HoK y MLBB exigen al menos 5 integrantes) o individual (Champions).

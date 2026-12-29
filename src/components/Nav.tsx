@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { getViewer } from "@/lib/supabase/server";
 import { cerrarSesion } from "@/app/acciones";
@@ -9,10 +10,13 @@ export default async function Nav() {
   const viewer = await getViewer();
 
   return (
-    <header className="sticky top-0 z-20 border-b border-borde bg-fondo">
+    <header className="sticky top-0 z-20 border-b border-borde bg-fondo/95 backdrop-blur">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-2 px-4 py-3">
-        <Link href="/" className="font-display text-xl font-bold tracking-wide">
-          SCRIM<span className="text-acento">MANÍACOS</span>
+        <Link href="/" className="flex items-center gap-3 font-display text-base font-black tracking-wide sm:text-lg">
+          <span className="flex size-12 items-center justify-center rounded-lg border border-borde bg-black p-1">
+            <Image src="/logo-sm.webp" alt="" width={400} height={236} priority unoptimized className="w-full" />
+          </span>
+          <span>SCRIM <span className="text-acento">MANIACOS</span></span>
         </Link>
         <nav aria-label="Juegos" className="order-3 flex w-full gap-5 text-sm font-semibold text-suave sm:order-none sm:w-auto">
           {LISTA_JUEGOS.map((j) => (

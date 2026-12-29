@@ -1,19 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  --color-fondo: #0b0b16;
-  --color-panel: #141428;
-  --color-borde: #26264a;
-  --color-texto: #e8e8f4;
-  --color-suave: #9a9ac0;
-  --color-acento: #ff8a1f;
-  --color-violeta: #8b5cf6;
+  --color-fondo: #0a0a0c;
+  --color-panel: #121218;
+  --color-borde: #2a2a33;
+  --color-texto: #f5f5f7;
+  --color-suave: #a6a6b3;
+  --color-acento: #ff8200;
+  --color-violeta: #7e22ce;
 }
 
 /* inline: las variables de next/font existen en <body>, no en :root */
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-rajdhani), var(--font-inter), sans-serif;
+  --font-display: var(--font-orbitron), var(--font-inter), sans-serif;
+  --font-rotulo: var(--font-rajdhani), var(--font-inter), sans-serif;
 }
 
 html {
@@ -21,13 +22,20 @@ html {
 }
 
 /* Cada juego cambia el color de acento de todo lo que contiene. */
-[data-juego="champions"] { --color-acento: #2fd0b5; }
-[data-juego="hok"] { --color-acento: #f4bd3a; }
-[data-juego="mlbb"] { --color-acento: #8ba2ff; }
+[data-juego="champions"] { --color-acento: #facc15; }
+[data-juego="hok"] { --color-acento: #f59e0b; }
+[data-juego="mlbb"] { --color-acento: #ff8200; }
 
 body {
   overflow-x: clip;
-  background: var(--color-fondo);
+  background-color: var(--color-fondo);
+  background-image:
+    radial-gradient(circle at 15% 10%, rgb(255 130 0 / 0.14), transparent 40%),
+    radial-gradient(circle at 85% 15%, rgb(126 34 206 / 0.2), transparent 45%),
+    linear-gradient(rgb(255 255 255 / 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.025) 1px, transparent 1px);
+  background-size: 100% 100vh, 100% 100vh, 48px 48px, 48px 48px;
+  background-repeat: no-repeat, no-repeat, repeat, repeat;
   color: var(--color-texto);
 }
 
@@ -53,5 +61,5 @@ body {
   @apply mb-1 block text-xs font-semibold tracking-wide text-suave uppercase;
 }
 @utility titulo {
-  @apply font-display text-2xl font-bold tracking-tight sm:text-3xl;
+  @apply font-display text-xl font-bold tracking-tight sm:text-2xl;
 }

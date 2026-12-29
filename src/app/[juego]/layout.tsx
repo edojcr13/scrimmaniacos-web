@@ -9,7 +9,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { juego } = await params;
   if (!esJuego(juego)) return {};
   const { nombre, intro } = JUEGOS[juego];
-  return { title: { default: nombre, template: `%s de ${nombre} · Scrim Maníacos` }, description: intro };
+  return { title: { default: nombre, template: `%s de ${nombre} · Scrim Maniacos` }, description: intro };
 }
 
 export default async function JuegoLayout({ params, children }: Props & { children: React.ReactNode }) {

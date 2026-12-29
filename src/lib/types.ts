@@ -17,7 +17,15 @@ export type PlayerGame = {
   game: Juego;
   role: string | null;
   game_id: string | null;
+  matches: number | null;
+  win_rate: number | null;
+  clan: string | null;
+  looking_for_team: boolean;
 };
+
+export type PlayerHero = { hero: string; matches: number | null; win_rate: number | null; position: number };
+
+export type PlayerContact = { user_id: string; discord: string | null; whatsapp: string | null };
 
 export type Team = {
   id: string;

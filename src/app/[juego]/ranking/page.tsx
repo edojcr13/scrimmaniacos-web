@@ -39,7 +39,7 @@ export default async function RankingPage({ params }: { params: Promise<{ juego:
             const p = f.player_id ? ju.get(f.player_id) : undefined;
             return (
               <li key={f.team_id ?? f.player_id} className="flex items-center gap-4 px-4 py-3 text-sm">
-                <span className={`w-6 text-right font-display text-lg font-bold ${i < 3 ? "text-acento" : "text-suave"}`}>{i + 1}</span>
+                <span className={`w-6 text-right font-rotulo text-xl font-bold ${i < 3 ? "text-acento" : "text-suave"}`}>{i + 1}</span>
                 {e ? <Logo equipo={e} size={32} /> : <Avatar src={p?.avatar_url ?? null} nombre={p?.display_name ?? "?"} size={32} />}
                 <Link href={e ? `/equipos/${e.id}` : `/jugadores/${p?.id}`} className="min-w-0 flex-1 truncate font-semibold hover:text-acento">
                   {e ? `[${e.tag}] ${e.name}` : p?.display_name ?? "Jugador"}

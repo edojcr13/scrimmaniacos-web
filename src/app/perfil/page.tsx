@@ -6,7 +6,7 @@ import { actualizarPerfil } from "@/app/acciones";
 import SubmitButton from "@/components/SubmitButton";
 import Avatar from "@/components/Avatar";
 import { JUEGOS, LISTA_JUEGOS, PAISES } from "@/lib/labels";
-import type { PlayerGame } from "@/lib/types";
+import type { Juego, PlayerContact } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Mi perfil" };
 
@@ -15,8 +15,12 @@ export default async function PerfilPage() {
   if (!viewer) redirect("/login?next=/perfil");
   const p = viewer.profile;
   const supabase = await createClient();
-  const { data } = await supabase.from("player_games").select("*").eq("user_id", viewer.user.id);
-  const mios = new Map(((data ?? []) as PlayerGame[]).map((g) => [g.game, g]));
+  const [{ data: fichas }, { data: datosContacto }] = await Promise.all([
+    supabase.from("player_games").select("game").eq("user_id", viewer.user.id),
+    supabase.from("player_contacts").select("*").eq("user_id", viewer.user.id).maybeSingle(),
+  ]);
+  const mios = new Set(((fichas ?? []) as { game: Juego }[]).map((g) => g.game));
+  const contacto = datosContacto as PlayerContact | null;
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -27,6 +31,19 @@ export default async function PerfilPage() {
           <Link href={`/jugadores/${p.id}`} className="text-sm text-acento hover:underline">Ver mi perfil público</Link>
         </div>
       </div>
+
+      <section className="mb-8">
+        <h2 className="font-semibold">Mis juegos</h2>
+        <p className="mt-1 mb-4 text-sm text-suave">Publica una ficha por cada juego con tu línea, estadísticas y personajes.</p>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {LISTA_JUEGOS.map((j) => (
+            <Link key={j} href={`/${j}/ficha`} data-juego={j} className="card border-t-4 border-t-acento p-4 hover:border-acento">
+              <span className="block font-semibold">{JUEGOS[j].nombre}</span>
+              <span className="mt-1 block text-sm text-acento">{mios.has(j) ? "Editar ficha" : "Crear ficha"}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <form action={actualizarPerfil} className="card space-y-6 p-6">
         <div className="grid gap-5 sm:grid-cols-2">
@@ -48,36 +65,17 @@ export default async function PerfilPage() {
         </div>
 
         <fieldset>
-          <legend className="font-semibold">Mis juegos</legend>
-          <p className="mt-1 mb-4 text-sm text-suave">Marca los que juegas para aparecer en su lista de jugadores.</p>
-          <div className="divide-y divide-borde border-y border-borde">
-            {LISTA_JUEGOS.map((j) => {
-              const { nombre, roles, idEtiqueta } = JUEGOS[j];
-              const mio = mios.get(j);
-              return (
-                <div key={j} data-juego={j} className="group py-4">
-                  <label className="flex cursor-pointer items-center gap-3 font-semibold">
-                    <input type="checkbox" name={`juega_${j}`} defaultChecked={!!mio} className="size-5 accent-acento" />
-                    {nombre}
-                  </label>
-                  <div className="mt-4 hidden gap-5 group-has-[input:checked]:grid sm:grid-cols-2">
-                    {Object.keys(roles).length > 0 && (
-                      <div>
-                        <label className="label" htmlFor={`rol_${j}`}>Línea principal</label>
-                        <select id={`rol_${j}`} name={`rol_${j}`} className="input" defaultValue={mio?.role ?? ""}>
-                          <option value="">Sin línea fija</option>
-                          {Object.entries(roles).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
-                        </select>
-                      </div>
-                    )}
-                    <div>
-                      <label className="label" htmlFor={`id_${j}`}>{idEtiqueta}</label>
-                      <input id={`id_${j}`} name={`id_${j}`} className="input" defaultValue={mio?.game_id ?? ""} maxLength={40} />
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+          <legend className="font-semibold">Contacto</legend>
+          <p className="mt-1 mb-4 text-sm text-suave">Es opcional. Lo verá cualquier persona que entre con su cuenta, nunca un visitante sin sesión.</p>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label className="label" htmlFor="discord">Discord</label>
+              <input id="discord" name="discord" className="input" defaultValue={contacto?.discord ?? ""} maxLength={60} />
+            </div>
+            <div>
+              <label className="label" htmlFor="whatsapp">WhatsApp con código de país</label>
+              <input id="whatsapp" name="whatsapp" type="tel" className="input" defaultValue={contacto?.whatsapp ?? ""} placeholder="+51 999 999 999" />
+            </div>
           </div>
         </fieldset>
 

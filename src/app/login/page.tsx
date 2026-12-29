@@ -8,7 +8,7 @@ export default function LoginPage() {
   return (
     <div className="mx-auto max-w-sm py-12">
       <div className="card p-8 text-center">
-        <h1 className="titulo">Entra a Scrim Maníacos</h1>
+        <h1 className="titulo">Entra a Scrim Maniacos</h1>
         <p className="mt-2 text-sm text-suave">
           Usa tu cuenta de Google (Gmail). Con ella creas tu perfil, armas tu equipo y te inscribes a torneos.
         </p>

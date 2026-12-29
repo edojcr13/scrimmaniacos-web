@@ -29,15 +29,17 @@ export default async function JuegoPage({ params }: { params: Promise<{ juego: s
 
   return (
     <div className="space-y-12">
-      <section className="relative overflow-hidden rounded-xl bg-acento p-6 text-black sm:p-12">
-        <Emblema juego={juego} className="absolute -right-16 -bottom-20 size-72 opacity-20 sm:right-4 sm:-bottom-16 sm:size-[26rem]" />
+      <section className="relative overflow-hidden rounded-2xl border border-acento/40 bg-panel p-6 sm:p-12">
+        <div className="absolute inset-0 bg-radial-[at_85%_30%] from-acento/30 to-transparent to-60%" />
+        <Emblema juego={juego} className="absolute -right-16 -bottom-20 size-72 text-acento opacity-15 sm:right-8 sm:-bottom-8 sm:size-80 sm:opacity-60" />
         <div className="relative">
-          <h1 className="max-w-2xl font-display text-5xl leading-[0.95] font-bold text-balance uppercase sm:text-7xl">{info.nombre}</h1>
-          <p className="mt-4 max-w-lg font-medium">{info.intro}</p>
+          <h1 className="max-w-2xl font-display text-3xl leading-tight font-black text-balance uppercase sm:text-5xl">{info.nombre}</h1>
+          <p className="mt-4 max-w-lg text-suave">{info.intro}</p>
           <div className="mt-7 flex flex-wrap gap-3">
-            <Link href={`/${juego}/scrims`} className="btn bg-black text-white hover:bg-black/80">Buscar scrim</Link>
-            <Link href={`/${juego}/torneos`} className="btn border-2 border-black hover:bg-black/10">Ver torneos</Link>
-            {info.porEquipos && <Link href={`/equipos/nuevo?juego=${juego}`} className="btn border-2 border-black hover:bg-black/10">Crear equipo</Link>}
+            <Link href={`/${juego}/jugadores`} className="btn-primario">Buscar jugadores</Link>
+            <Link href={`/${juego}/scrims`} className="btn-secundario">Buscar scrim</Link>
+            <Link href={`/${juego}/ficha`} className="btn-secundario">Publicar mi ficha</Link>
+            <Link href={`/${juego}/practica`} className="btn-secundario">{juego === "champions" ? "Practicar selección" : "Practicar draft"}</Link>
           </div>
           <p className="mt-8 text-sm font-semibold">
             {jugadores ?? 0} {jugadores === 1 ? "jugador" : "jugadores"}, {equipos ?? 0} {equipos === 1 ? "equipo" : "equipos"}, formato {info.formato}
@@ -89,7 +91,7 @@ export default async function JuegoPage({ params }: { params: Promise<{ juego: s
           <h2 className="titulo mb-4">Encuentra jugadores por línea</h2>
           <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-borde bg-borde sm:grid-cols-5">
             {roles.map(([valor, texto]) => (
-              <Link key={valor} href={`/${juego}/jugadores?rol=${valor}`} className="bg-panel px-5 py-6 font-display text-xl font-bold hover:bg-acento hover:text-black">
+              <Link key={valor} href={`/${juego}/jugadores?rol=${valor}`} className="bg-panel px-5 py-6 font-rotulo text-2xl font-bold hover:bg-acento hover:text-black">
                 {texto}
               </Link>
             ))}

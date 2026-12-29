@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient, getViewer } from "@/lib/supabase/server";
-import { JUEGOS, LISTA_JUEGOS, esJuego } from "@/lib/labels";
+import { JUEGOS, MAX_HEROES, esJuego } from "@/lib/labels";
 
 // ---------------------------------------------------------------------
 // Utilidades
@@ -77,20 +77,64 @@ export async function actualizarPerfil(fd: FormData) {
     volver("/perfil", "error", error.code === "23514" ? "El usuario debe tener de 3 a 20 letras, números o _." : mensaje(error));
   }
 
-  const juega = LISTA_JUEGOS.filter((j) => fd.get(`juega_${j}`));
-  const noJuega = LISTA_JUEGOS.filter((j) => !juega.includes(j));
-  const filas = juega.map((j) => {
-    const rol = texto(fd, `rol_${j}`);
-    return { user_id: user.id, game: j, role: rol in JUEGOS[j].roles ? rol : null, game_id: opcional(fd, `id_${j}`) };
-  });
-  const [alta, baja] = await Promise.all([
-    filas.length ? supabase.from("player_games").upsert(filas) : Promise.resolve({ error: null }),
-    noJuega.length ? supabase.from("player_games").delete().eq("user_id", user.id).in("game", noJuega) : Promise.resolve({ error: null }),
-  ]);
-  const fallo = alta.error ?? baja.error;
+  const discord = opcional(fd, "discord");
+  const whatsapp = texto(fd, "whatsapp").replace(/[\s()-]/g, "") || null;
+  if (whatsapp && !/^\+\d{8,15}$/.test(whatsapp)) {
+    volver("/perfil", "error", "Escribe el WhatsApp con código de país, por ejemplo +51 999 999 999.");
+  }
+  const { error: fallo } = await supabase.from("player_contacts").upsert({ user_id: user.id, discord, whatsapp });
   if (fallo) volver("/perfil", "error", mensaje(fallo));
+
   revalidatePath("/", "layout");
   volver("/perfil", "ok", "Perfil actualizado.");
+}
+
+/** Crea o actualiza la ficha del jugador en un juego. */
+export async function guardarFicha(fd: FormData) {
+  const juego = texto(fd, "game");
+  if (!esJuego(juego)) volver("/perfil", "error", "Elige un juego.");
+  const ruta = `/${juego}/ficha`;
+  const { user } = await requerirSesion(ruta);
+  const supabase = await createClient();
+
+  const numero = (campo: string) => {
+    const n = Number(texto(fd, campo).replace(",", "."));
+    return texto(fd, campo) && Number.isFinite(n) ? n : null;
+  };
+  const vistos = new Set<string>();
+  const heroes = Array.from({ length: MAX_HEROES }, (_, i) => i + 1).flatMap((n) => {
+    const hero = texto(fd, `heroe_${n}`);
+    const clave = hero.toLowerCase();
+    if (!hero || vistos.has(clave)) return [];
+    vistos.add(clave);
+    return [{ hero, matches: numero(`heroe_partidas_${n}`), win_rate: numero(`heroe_wr_${n}`), position: n }];
+  });
+  const rol = texto(fd, "role");
+
+  const { error } = await supabase.rpc("save_player_game", {
+    p_game: juego,
+    p_role: Object.hasOwn(JUEGOS[juego].roles, rol) ? rol : null,
+    p_game_id: opcional(fd, "game_id"),
+    p_matches: numero("matches"),
+    p_win_rate: numero("win_rate"),
+    p_clan: opcional(fd, "clan"),
+    p_looking: fd.get("looking_for_team") === "on",
+    p_heroes: heroes,
+  });
+  if (error) volver(ruta, "error", mensaje(error));
+  revalidatePath("/", "layout");
+  volver(`/jugadores/${user.id}`, "ok", `Tu ficha de ${JUEGOS[juego].corto} está publicada.`);
+}
+
+export async function eliminarFicha(fd: FormData) {
+  const juego = texto(fd, "game");
+  if (!esJuego(juego)) volver("/perfil", "error", "Elige un juego.");
+  const { user } = await requerirSesion("/perfil");
+  const supabase = await createClient();
+  const { error } = await supabase.from("player_games").delete().eq("user_id", user.id).eq("game", juego);
+  if (error) volver(`/${juego}/ficha`, "error", mensaje(error));
+  revalidatePath("/", "layout");
+  volver("/perfil", "ok", `Se quitó tu ficha de ${JUEGOS[juego].corto}.`);
 }
 
 // ---------------------------------------------------------------------

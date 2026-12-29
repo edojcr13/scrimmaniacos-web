@@ -1,23 +1,27 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getViewer } from "@/lib/supabase/server";
 import Avatar from "@/components/Avatar";
+import Contacto from "@/components/Contacto";
+import Estadisticas from "@/components/Estadisticas";
 import GameBadge from "@/components/GameBadge";
 import { JUEGOS, esJuego } from "@/lib/labels";
-import type { Juego, PlayerGame, Profile, Team } from "@/lib/types";
+import type { Juego, PlayerContact, PlayerGame, PlayerHero, Profile, Team } from "@/lib/types";
 
 type Fila = { game: Juego; wins: number; losses: number; titles: number; points: number };
 
 export default async function JugadorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createClient();
-  const { data: perfil } = await supabase.from("profiles").select("*, player_games(user_id, game, role, game_id)").eq("id", id).maybeSingle();
+  const { data: perfil } = await supabase.from("profiles").select("*, player_games(*, player_heroes(hero, matches, win_rate, position))").eq("id", id).maybeSingle();
   if (!perfil) notFound();
-  const p = perfil as Profile & { player_games: PlayerGame[] };
+  const p = perfil as Profile & { player_games: (PlayerGame & { player_heroes: PlayerHero[] })[] };
 
-  const [{ data: membresias }, { data: ranking }] = await Promise.all([
+  const [{ data: membresias }, { data: ranking }, { data: contacto }, viewer] = await Promise.all([
     supabase.from("team_members").select("role, team:teams(id, name, tag, game)").eq("user_id", id),
     supabase.from("ranking").select("game, wins, losses, titles, points").eq("player_id", id),
+    supabase.from("player_contacts").select("*").eq("user_id", id).maybeSingle(),
+    getViewer(),
   ]);
   const equipos = (membresias ?? []) as unknown as { role: string; team: Pick<Team, "id" | "name" | "tag" | "game"> }[];
 
@@ -31,17 +35,25 @@ export default async function JugadorPage({ params }: { params: Promise<{ id: st
           <p className="flex flex-wrap items-center gap-2 text-sm text-suave">
             {p.country}
           </p>
-          {p.player_games.map((g) => (
-            <p key={g.game} className="flex flex-wrap items-center gap-2 text-sm">
-              <GameBadge game={g.game} />
-              {g.role && <span>{JUEGOS[g.game].roles[g.role]}</span>}
-              {g.game_id && <span className="font-mono text-suave">{g.game_id}</span>}
-            </p>
-          ))}
+          <Contacto contacto={(contacto as PlayerContact | null) ?? undefined} conSesion={!!viewer} volver={`/jugadores/${id}`} />
         </div>
       </div>
 
       {p.bio && <p className="card p-6 text-sm whitespace-pre-line">{p.bio}</p>}
+
+      {p.player_games.filter((g) => esJuego(g.game)).map((g) => (
+        <section key={g.game} data-juego={g.game} className="card border-t-4 border-t-acento p-6">
+          <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <h2 className="font-semibold">{JUEGOS[g.game].nombre}</h2>
+            {g.role && <span className="text-sm text-acento">{JUEGOS[g.game].roles[g.role]}</span>}
+            {g.game_id && <span className="font-mono text-sm text-suave">{g.game_id}</span>}
+            {g.clan && <span className="text-sm text-suave">Clan {g.clan}</span>}
+            {g.looking_for_team && <span className="rounded bg-emerald-400 px-2 py-0.5 text-xs font-bold text-black">Busca equipo</span>}
+            {viewer?.user.id === id && <Link href={`/${g.game}/ficha`} className="ml-auto text-sm text-acento hover:underline">Editar</Link>}
+          </div>
+          <Estadisticas ficha={g} heroes={g.player_heroes} personajes={JUEGOS[g.game].personajes} />
+        </section>
+      ))}
 
       <section className="card p-6">
         <h2 className="mb-3 font-semibold">Equipos</h2>
@@ -56,7 +68,7 @@ export default async function JugadorPage({ params }: { params: Promise<{ id: st
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-suave">Agente libre: todavía no pertenece a ningún equipo.</p>
+          <p className="text-sm text-suave">Todavía no pertenece a ningún equipo.</p>
         )}
       </section>
 

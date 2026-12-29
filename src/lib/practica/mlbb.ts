@@ -2,7 +2,7 @@ import { construir, type DatosMoba } from "./moba";
 
 export const MLBB: DatosMoba = {
   sinRepetir: false,
-  notas: ["Tiers y victorias de Mythic en adelante, últimos 7 días al 29 de diciembre de 2026.", "Los counters son una lista propia de cruces conocidos, todavía corta. El tipo de daño, la primera línea y el control también son clasificación propia."],
+  notas: ["Tiers y victorias de Mythic en adelante, últimos 7 días al 29 de diciembre de 2026.", "Los counters son una lista propia de cruces conocidos, todavía corta. El tipo de daño, la primera línea y el control también son clasificación propia. El color indica la clase principal."],
   fuentes: [{ texto: "mlbb-stats.com", url: "https://mlbb-stats.com/" }],
   heroes: construir({
     lineaMagica: "mid",
@@ -73,6 +73,14 @@ export const MLBB: DatosMoba = {
     ["Terizla", "Karrie, X.Borg", "Martis, Chou, Ruby"],
     ["Aurora", "Hayabusa, Natalia", "Fanny, Zilong, Alucard"],
     ],
+    clases: {
+      tirador: "Bruno, Melissa, Popol and Kupa, Beatrix, Ixia, Moskov, Granger, Clint, Lesley, Obsidia, Natan, Brody, Irithel, Miya, Kimmy, Karrie, Claude, Hanabi, Wanwan, Layla",
+      soporte: "Diggie, Floryn, Rafaela, Kalea, Marcel, Estes, Kaja, Angela, Chip, Faramis, Mathilda, Carmilla",
+      tanque: "Khufra, Minotaur, Fredrinn, Lolita, Belerick, Barats, Uranus, Atlas, Gloo, Edith, Esmeralda, Baxia, Johnson, Akai, Grock, Hylos, Tigreal, Gatotkaca, Franco",
+      asesino: "Saber, Hirara, Suyou, Yi Sun-shin, Ling, Natalia, Joy, Benedetta, Aamon, Nolan, Gusion, Fanny, Karina, Hayabusa, Hanzo, Helcurt, Lancelot, Harley",
+      mago: "Xavier, Lunox, Dori, Kadita, Valir, Kagura, Selena, Odette, Zhuxin, Alice, Yve, Eudora, Harith, Gord, Novaria, Cecilion, Zetian, Zhask, Cyclops, Pharsa, Aurora, Vale, Lylia, Valentina, Luo Yi, Vexana, Chang'e, Nana",
+      luchador: "Argus, Freya, Guinevere, Lukas, Aulus, Paquito, Aldous, Masha, Bane, Sora, Minsitthar, Badang, Arlott, Ruby, Yu Zhong, Phoveus, Alucard, Sun, Leomord, Lapu-Lapu, Dyrroth, Jawhead, Silvanna, Yin, Terizla, Thamuz, Khaleed, Cici, X.Borg, Chou, Julian, Martis, Roger, Zilong, Hilda, Alpha, Balmond",
+    },
     magicos: "Diggie, Floryn, Minotaur, Guinevere, Rafaela, Carmilla, Estes, Kaja, Angela, Alice, Harith, Gloo, Esmeralda, Karina, Julian, Joy, Aamon, Mathilda, Cici, Uranus, Belerick, Chip, Kimmy, Natan, Silvanna, Gusion, Harley, Baxia, Hylos, Lolita, Atlas, Johnson, Gatotkaca, Edith",
     sinTipo: "Marcel, Kalea, Hirara, Dori, Sora, Minotaur, Cici",
     frente: "Khufra, Minotaur, Lolita, Belerick, Fredrinn, Atlas, Gloo, Uranus, Edith, Barats, Baxia, Johnson, Akai, Hylos, Tigreal, Gatotkaca, Grock, Franco, Hilda, Balmond, Terizla, Masha, Carmilla, Jawhead, Ruby, Esmeralda, Yu Zhong, Minsitthar",

@@ -1,3 +1,13 @@
+export const CLASES = {
+  tanque: { nombre: "Tanque", color: "#7db4ff" },
+  luchador: { nombre: "Luchador", color: "#ff9d85" },
+  asesino: { nombre: "Asesino", color: "#cf9bff" },
+  mago: { nombre: "Mago", color: "#5fdcf0" },
+  tirador: { nombre: "Tirador", color: "#ffd257" },
+  soporte: { nombre: "Soporte", color: "#74e39a" },
+} as const;
+export type Clase = keyof typeof CLASES;
+
 export type Heroe = {
   n: string;
   /** Líneas, la principal primero. */
@@ -8,6 +18,7 @@ export type Heroe = {
   d: "F" | "M" | "?";
   frente: boolean;
   control: boolean;
+  clase?: Clase;
   /** Héroes que lo castigan. */
   por: string[];
   /** Héroes a los que castiga. */
@@ -24,6 +35,8 @@ export function construir(o: {
   lineasExtra?: Record<string, string>;
   /** [héroe, lo castigan, castiga a] */
   cruces: [string, string, string][];
+  /** Clase principal; si un héroe se repite, vale la primera. */
+  clases: Partial<Record<Clase, string>>;
   wr?: string; magicos: string; sinTipo: string; frente: string; control: string; lineaMagica: string;
 }): Heroe[] {
   const h = new Map<string, Heroe & { p: Set<string>; c: Set<string> }>();
@@ -39,10 +52,12 @@ export function construir(o: {
   const enlazar = (gana: string, pierde: string) => { const g = h.get(gana), p = h.get(pierde); if (g && p) { g.c.add(pierde); p.p.add(gana); } };
   for (const [n, por, contra] of o.cruces) { separar(por).forEach((x) => enlazar(x, n)); separar(contra).forEach((x) => enlazar(n, x)); }
   const mag = separar(o.magicos), sin = separar(o.sinTipo), fr = separar(o.frente), ct = separar(o.control);
+  const claseDe = new Map<string, Clase>();
+  for (const [c, nombres] of Object.entries(o.clases)) for (const n of separar(nombres)) if (!claseDe.has(n)) claseDe.set(n, c as Clase);
   return [...h.values()].map(({ p, c, ...x }) => ({
     ...x,
     d: (sin.includes(x.n) ? "?" : x.l[0] === o.lineaMagica || mag.includes(x.n) ? "M" : "F") as Heroe["d"],
-    frente: fr.includes(x.n), control: ct.includes(x.n),
+    frente: fr.includes(x.n), control: ct.includes(x.n), clase: claseDe.get(x.n),
     // Si dos listas se contradicen, el cruce no cuenta para nadie.
     por: [...p].filter((y) => !c.has(y)), contra: [...c].filter((y) => !p.has(y)),
   })).sort((a, b) => a.n.localeCompare(b.n));

@@ -459,13 +459,14 @@ export async function cancelarScrim(fd: FormData) {
 // ---------------------------------------------------------------------
 
 export async function cambiarStaff(fd: FormData) {
-  await requerirSesion("/admin/staff");
+  const ruta = texto(fd, "desde") === "usuarios" ? "/admin/usuarios" : "/admin/staff";
+  await requerirSesion(ruta);
   const supabase = await createClient();
   const dar = texto(fd, "staff") === "si";
   const { error } = await supabase.rpc("set_staff", { p_user: texto(fd, "user_id"), p_staff: dar });
-  if (error) volver("/admin/staff", "error", mensaje(error));
+  if (error) volver(ruta, "error", mensaje(error));
   revalidatePath("/", "layout");
-  volver("/admin/staff", "ok", dar ? "Listo, ya puede administrar." : "Se quitó el permiso.");
+  volver(ruta, "ok", dar ? "Listo, ya puede administrar." : "Se quitó el permiso.");
 }
 
 // ---------------------------------------------------------------------
@@ -473,13 +474,14 @@ export async function cambiarStaff(fd: FormData) {
 // ---------------------------------------------------------------------
 
 export async function cambiarDisenador(fd: FormData) {
-  await requerirSesion("/admin/apariencia");
+  const ruta = texto(fd, "desde") === "usuarios" ? "/admin/usuarios" : "/admin/apariencia";
+  await requerirSesion(ruta);
   const supabase = await createClient();
   const dar = texto(fd, "permiso") === "si";
   const { error } = await supabase.rpc("set_designer", { p_user: texto(fd, "user_id"), p_designer: dar });
-  if (error) volver("/admin/apariencia", "error", mensaje(error));
+  if (error) volver(ruta, "error", mensaje(error));
   revalidatePath("/", "layout");
-  volver("/admin/apariencia", "ok", dar ? "Listo, ya puede cambiar las imágenes." : "Se quitó el permiso.");
+  volver(ruta, "ok", dar ? "Listo, ya puede cambiar las imágenes." : "Se quitó el permiso.");
 }
 
 type DatosCuadro = { slot: string; path: string; poster: string | null; contain: boolean; x: number; y: number };

@@ -1,12 +1,14 @@
 /**
  * Genera src/lib/champions/datos.json y lista.json desde Pokémon Showdown (licencia MIT).
  *
- *   node scripts/champions/generar.cjs <carpeta de pokemon-showdown ya compilada en dist/>
+ *   node scripts/champions/generar.cjs <carpeta compilada con compilar.cjs> <reglamento, ej. M-D> <fecha de los datos, AAAA-MM-DD>
  *
  * Las descripciones en español (*.es.txt) son propias; los nombres vienen del juego.
  */
 const fs = require("fs"), path = require("path");
 const PS = path.resolve(process.argv[2] ?? "../pokemon-showdown");
+const [reglamento, fecha] = process.argv.slice(3);
+if (!/^M-[A-Z]+$/.test(reglamento ?? "") || !/^\d{4}-\d\d-\d\d$/.test(fecha ?? "")) throw new Error("Faltan el reglamento y la fecha");
 const { Dex } = require(PS + "/dist/sim/dex");
 const D = Dex.mod("champions");
 const es = (k) => require(`${PS}/dist/data/text/es/${k}.js`);
@@ -167,6 +169,6 @@ if (faltan.length) { throw new Error("Sin descripción:\n" + faltan.join("\n"));
 const nombres = [...pokemon, ...megaDatos].map((p) => p.n);
 if (new Set(nombres).size !== nombres.length) throw new Error("Nombres repetidos: " + nombres.filter((n, i) => nombres.indexOf(n) !== i));
 const salida = path.join(__dirname, "../../src/lib/champions");
-fs.writeFileSync(salida + "/datos.json", JSON.stringify({ reglamento: "M-D", fecha: "2026-12-27", pokemon, megas: megaDatos, formas, movimientos, habilidades, objetos, naturalezas }));
+fs.writeFileSync(salida + "/datos.json", JSON.stringify({ reglamento, fecha, pokemon, megas: megaDatos, formas, movimientos, habilidades, objetos, naturalezas }));
 fs.writeFileSync(salida + "/lista.json", JSON.stringify({ base: pokemon.map((p) => [p.n, ...p.t]), megas: megaDatos.map((p) => [p.n, ...p.t]) }));
 console.log(`${pokemon.length} Pokémon, ${megaDatos.length} megas, ${Object.keys(movimientos).length} movimientos, ${Object.keys(habilidades).length} habilidades, ${Object.keys(objetos).length} objetos`);

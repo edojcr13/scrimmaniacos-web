@@ -31,7 +31,8 @@ export default function PrivacidadPage() {
       <Bloque titulo="Quién puede verlos">
         <p><b>Cualquier visitante:</b> tu nombre visible, foto, país, descripción, fichas, equipos y resultados. Al registrarte, tu nombre visible es el de la cuenta con la que entraste; puedes cambiarlo en tu perfil.</p>
         <p><b>Solo usuarios que iniciaron sesión:</b> tu Discord y tu WhatsApp, si los agregaste.</p>
-        <p><b>Nadie más en la web:</b> tu correo no se muestra. Solo puede consultarlo la administración del sitio.</p>
+        <p><b>La administración:</b> una lista de las personas registradas con los datos anteriores, la fecha de registro y de la última entrada, para dar permisos y organizar torneos.</p>
+        <p><b>Nadie más en la web:</b> tu correo no se muestra. Solo puede consultarlo el dueño del sitio.</p>
       </Bloque>
 
       <Bloque titulo="Dónde se guardan">

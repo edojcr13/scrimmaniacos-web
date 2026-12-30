@@ -27,8 +27,8 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
   const supabase = await createClient();
   const [{ data: staff }, { data: hallados }, { data: registro }] = await Promise.all([
     supabase.from("profiles").select(CAMPOS).eq("is_admin", true).order("is_owner", { ascending: false }).order("display_name"),
-    esDueno && q
-      ? supabase.from("profiles").select(CAMPOS).eq("is_admin", false).or(`display_name.ilike.%${q}%,username.ilike.%${q}%`).limit(10)
+    esDueno
+      ? (q ? supabase.from("profiles").select(CAMPOS).eq("is_admin", false).or(`display_name.ilike.%${q}%,username.ilike.%${q}%`) : supabase.from("profiles").select(CAMPOS).eq("is_admin", false)).order("created_at", { ascending: false }).limit(10)
       : Promise.resolve({ data: [] }),
     supabase.from("staff_log").select("id, action, detail, created_at, actor:profiles(display_name)").order("created_at", { ascending: false }).limit(50),
   ]);
@@ -73,16 +73,16 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
       {esDueno && (
         <section>
           <h2 className="mb-3 font-semibold">Agregar a alguien</h2>
-          <p className="mb-3 text-sm text-suave">Primero debe entrar a la web con Google, Discord o Twitch. Después búscalo por su nombre visible o su usuario.</p>
+          <p className="mb-3 text-sm text-suave">Primero debe entrar a la web con Google, Discord o Twitch. Aquí salen los últimos en registrarse; también puedes buscar o ver a <Link href="/admin/usuarios" className="text-acento hover:underline">todas las personas registradas</Link>.</p>
           <form className="mb-4 flex gap-3">
             <input name="q" defaultValue={q} required className="input" placeholder="Nombre o usuario" aria-label="Nombre o usuario" />
             <button className="btn-secundario">Buscar</button>
           </form>
-          {q && (resultados.length ? (
+          {resultados.length ? (
             <ul className="card divide-y divide-borde">{resultados.map((p) => fila(p, true))}</ul>
           ) : (
-            <Vacio>No encontramos a nadie con ese nombre, o ya forma parte del staff.</Vacio>
-          ))}
+            <Vacio>{q ? "No encontramos a nadie con ese nombre, o ya forma parte del staff." : "Todos los registrados ya forman parte del staff."}</Vacio>
+          )}
         </section>
       )}
 

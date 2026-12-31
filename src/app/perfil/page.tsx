@@ -62,7 +62,7 @@ export default async function PerfilPage() {
         </div>
 
         <fieldset>
-          <legend className="font-semibold">Contacto</legend>
+          <legend className="font-semibold">Contacto público</legend>
           <p className="mt-1 mb-4 text-sm text-suave">Es opcional. Lo verá cualquier persona que entre con su cuenta, nunca un visitante sin sesión.</p>
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
@@ -74,6 +74,7 @@ export default async function PerfilPage() {
               <input id="whatsapp" name="whatsapp" type="tel" className="input" defaultValue={contacto?.whatsapp ?? ""} placeholder="+51 999 999 999" />
             </div>
           </div>
+          <p className="mt-4 text-sm text-suave">El contacto de tu registro es aparte y privado. <Link href="/registro?next=/perfil" className="text-acento hover:underline">Cambiarlo o elegir si recibes novedades</Link></p>
         </fieldset>
 
         <div>

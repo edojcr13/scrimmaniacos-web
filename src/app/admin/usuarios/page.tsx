@@ -18,7 +18,7 @@ export default async function UsuariosPage() {
     <div>
       <Link href="/admin" className="text-sm text-acento hover:underline">Volver a administración</Link>
       <h1 className="titulo mt-2">Personas registradas</h1>
-      <p className="mt-2 mb-6 max-w-2xl text-sm text-suave">Todos los que han entrado con su cuenta, desde el más reciente, y los juegos en los que publicaron su ficha.{viewer.profile.is_owner ? " El correo solo lo ves tú, no el resto del staff." : ""}</p>
+      <p className="mt-2 mb-6 max-w-2xl text-sm text-suave">Todos los que han entrado con su cuenta, desde el más reciente, y los juegos en los que publicaron su ficha.{viewer.profile.is_owner ? " El correo, el contacto de registro y quién acepta novedades solo los ves tú. Para enviar información, filtra por «Aceptan novedades» y descarga la lista." : ""}</p>
       {error ? <Vacio>No pudimos cargar la lista. Vuelve a intentarlo en un momento.</Vacio> : <ListaUsuarios lista={(data ?? []) as unknown as Registrado[]} esDueno={!!viewer.profile.is_owner} />}
     </div>
   );

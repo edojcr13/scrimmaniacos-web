@@ -9,8 +9,11 @@ export async function GET(request: Request) {
 
   if (code) {
     const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(`${origin}${destino}`);
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error) {
+      const { data: registro, error: fallo } = await supabase.from("member_private").select("user_id").eq("user_id", data.user.id).maybeSingle();
+      return NextResponse.redirect(`${origin}${registro || fallo ? destino : `/registro?next=${encodeURIComponent(destino)}`}`);
+    }
   }
 
   return NextResponse.redirect(`${origin}/login?error=${encodeURIComponent("No se pudo iniciar sesión. Intenta de nuevo.")}`);

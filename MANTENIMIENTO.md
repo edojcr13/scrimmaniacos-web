@@ -37,4 +37,4 @@ Si el generador avisa de movimientos, habilidades u objetos sin descripción, se
 
 1. Rama `claude/meta-AAAA-MM-DD` y PR con las fuentes y un resumen de los cambios.
 2. Esperar el estado de Vercel en el commit (`gh api repos/edojcr13/scrimmaniacos-web/commits/<sha>/status`): ahí se compila y se comprueban los tipos.
-3. Tras publicar, abrir `/hok/practica`, `/mlbb/practica`, `/champions/fichas` y `/champions/constructor`.
+3. Tras publicar, comprobar que abren `/`, `/en-vivo` y `/api/pulso`, y que `/hok/practica` lleva a `/login?next=%2Fhok%2Fpractica`. Las secciones de cada juego piden cuenta: es lo esperado, no un fallo. Sin cuenta no se ven sus páginas, así que los datos se comprueban antes de publicar.

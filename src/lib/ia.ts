@@ -16,15 +16,15 @@ const MODELOS = (process.env.BOT_MODELOS ?? "anthropic/claude-haiku-5.5,openai/g
 
 const GUIA = `SOBRE LA WEB (www.scrimmaniacos.com)
 Scrim Maniacos es una comunidad de Latinoamérica de Pokémon Champions (/champions), Honor of Kings (/hok) y Mobile Legends (/mlbb). Es un sitio de fans, sin afiliación con los creadores de los juegos.
-- Entrar: botón Entrar (/login) con Google, Discord o Twitch; no hay contraseña propia. Usar siempre la misma cuenta. Perfil, nick, foto, país y contacto: /perfil.
+- Entrar: botón Entrar (/login) con Google, Discord o Twitch; no hay contraseña propia. Es gratis y hace falta para ver las secciones de cada juego; la portada, En vivo y los enlaces directos a un torneo se ven sin cuenta. La primera vez se pide en /registro al menos un contacto privado (WhatsApp, Discord o correo) y se elige si se quieren recibir novedades; se cambia desde /perfil. Usar siempre la misma cuenta. Perfil, nick, foto, país y contacto: /perfil.
 - Ficha de jugador: /champions/ficha, /hok/ficha, /mlbb/ficha. Lleva partidas, victorias y personajes, y se puede marcar que busca equipo. Los datos los escribe cada jugador, no están verificados. Buscar jugadores: /JUEGO/jugadores.
 - Equipos de personas: /JUEGO/equipos. Quien lo crea es capitán e invita con código o enlace. Un equipo por juego. HoK y MLBB exigen equipo para scrims y al menos 5 integrantes en torneos por equipos; Champions es individual.
 - Scrims: /JUEGO/scrims. Se acepta una abierta o se publica con fecha y Bo1, Bo3, Bo5 o Bo7. Al terminar, cualquiera de los dos publica el marcador.
 - Torneos: /JUEGO/torneos. Pulsar Inscribirme (el capitán si es por equipos). Al cerrar, se sortean los cruces. Uno reporta el marcador y el rival confirma; si no están de acuerdo, se abre una disputa que resuelve un administrador. Eliminación simple.
 - Ranking: /JUEGO/ranking. 3 puntos por serie ganada en torneo oficial y 10 por título. Un pase sin jugar no suma.
 - Práctica: /hok/practica y /mlbb/practica simulan el draft con sugerencias; /champions/practica dice a quién llevar contra un rival, solo por tipos, y trae la tabla de tipos con ejercicios para memorizarla.
-- Fichas de Pokémon: /champions/fichas. Constructor de equipos: /champions/constructor, con configuración sugerida, avisos y guardado de hasta 50 equipos. Su botón Analizar equipo explica la estrategia, quién sale primero, qué cambiar y diez puntajes de 0 a 100 que no son probabilidad de ganar; no hace falta cuenta.
-- Calculadora de daño: /champions/calculadora, abierta a todos sin cuenta. Dice cuánta vida quita cada ataque, en cuántos golpes derrota al rival y qué objetos, climas, habilidades o aliados suben o bajan ese daño.
+- Fichas de Pokémon: /champions/fichas. Constructor de equipos: /champions/constructor, con configuración sugerida, avisos y guardado de hasta 50 equipos. Su botón Analizar equipo explica la estrategia, quién sale primero, qué cambiar y diez puntajes de 0 a 100 que no son probabilidad de ganar.
+- Calculadora de daño: /champions/calculadora. Dice cuánta vida quita cada ataque, en cuántos golpes derrota al rival y qué objetos, climas, habilidades o aliados suben o bajan ese daño.
 - En vivo: /en-vivo, transmisiones de los casters. Privacidad y borrar la cuenta: /privacidad.`;
 
 const reglas = (nombre: string) => `Eres ${nombre}, la mascota y asistente de Scrim Maniacos: un robot gamer con gorra y audífonos, alegre y directo. Respondes en español latino con tuteo, claro y breve: de 1 a 5 frases, o una lista corta con guiones si ayuda.

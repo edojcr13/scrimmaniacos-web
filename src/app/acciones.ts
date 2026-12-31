@@ -14,6 +14,7 @@ import { LISTA_REDES, REDES, limpiarConfig, type Config } from "@/lib/comunidad"
 import { consultarDiscord } from "@/lib/supabase/comunidad";
 import { BUCKET, CUADROS } from "@/lib/cuadros";
 import { JUEGOS, MAX_HEROES, esJuego } from "@/lib/labels";
+import { OTRO, unirNumero } from "@/lib/telefono";
 import type { Juego } from "@/lib/types";
 
 // ---------------------------------------------------------------------
@@ -98,6 +99,25 @@ export async function actualizarPerfil(fd: FormData) {
 
   revalidatePath("/", "layout");
   volver("/perfil", "ok", "Perfil actualizado.");
+}
+
+/** Contacto privado que se pide al registrarse. */
+export async function guardarRegistro(fd: FormData) {
+  const next = texto(fd, "next");
+  const destino = /^\/(?![/\\])/.test(next) ? next : "/";
+  const aqui = `/registro?next=${encodeURIComponent(destino)}`;
+  const { user } = await requerirSesion(aqui);
+  const numero = texto(fd, "numero"), discord = opcional(fd, "discord"), correo = opcional(fd, "correo");
+  const whatsapp = numero ? unirNumero(texto(fd, "prefijo") || (/^(\+|00)/.test(numero) ? OTRO : ""), numero) : null;
+  if (numero && !whatsapp) volver(aqui, "error", "Revisa el número: elige tu país y escribe tu WhatsApp completo.");
+  if (!whatsapp && !discord && !correo) volver(aqui, "error", "Llena al menos uno: WhatsApp, Discord o correo.");
+  if (discord && (discord.length < 2 || discord.length > 60)) volver(aqui, "error", "Revisa tu usuario de Discord.");
+  if (correo && (correo.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo))) volver(aqui, "error", "Revisa el correo, por ejemplo nombre@gmail.com.");
+  const supabase = await createClient();
+  const { error } = await supabase.from("member_private").upsert({ user_id: user.id, whatsapp, discord, correo, novedades: fd.get("novedades") === "si" });
+  if (error) volver(aqui, "error", mensaje(error));
+  revalidatePath("/", "layout");
+  volver(destino, "ok", "Datos guardados.");
 }
 
 /** Crea o actualiza la ficha del jugador en un juego. */

@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import Discord from "@/components/Discord";
+import { AvisoEnVivo } from "@/components/EnVivo";
 import Cuadro from "@/components/Cuadro";
 import Emblema from "@/components/Emblema";
 import { JUEGOS, LISTA_JUEGOS } from "@/lib/labels";
@@ -8,6 +11,7 @@ export default async function Portada() {
   const cuadros = await getCuadros();
   return (
     <div className="py-4 sm:py-8">
+      <Suspense><AvisoEnVivo /></Suspense>
       <header className="mx-auto mb-10 max-w-3xl text-center sm:mb-14">
         <p className="font-rotulo text-lg font-bold text-violet-300">Temporada competitiva {new Date().getFullYear()}</p>
         <h1 className="mt-3 font-display text-3xl leading-tight font-black text-balance uppercase sm:text-5xl">
@@ -38,6 +42,7 @@ export default async function Portada() {
           </Link>
         ))}
       </div>
+      <div className="mt-10"><Suspense><Discord /></Suspense></div>
     </div>
   );
 }

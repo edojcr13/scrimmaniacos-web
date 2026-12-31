@@ -1,3 +1,4 @@
+import { DiscordCorto } from "@/components/Discord";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -148,7 +149,7 @@ export default async function ScrimsPage({ params }: { params: Promise<{ juego: 
         </section>
       </div>
 
-      <aside>
+      <aside className="space-y-4">
         <div className="card sticky top-20 p-5">
           <h2 className="mb-4 font-semibold">Publicar scrim</h2>
           {viewer && porEquipos && !misEquipos.length ? (
@@ -187,6 +188,7 @@ export default async function ScrimsPage({ params }: { params: Promise<{ juego: 
             <Link href={login} className="btn-primario w-full">Entra para publicar</Link>
           )}
         </div>
+        <DiscordCorto>Coordina la sala y habla por voz con tu rival y tu equipo en nuestro Discord oficial.</DiscordCorto>
       </aside>
     </div>
   );

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Inter, Orbitron, Rajdhani } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
+import Asistente from "@/components/Asistente";
+import { EnlaceDiscord } from "@/components/Discord";
 import Nav from "@/components/Nav";
 import Flash from "@/components/Flash";
 import "./globals.css";
@@ -25,12 +27,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <Flash />
         </Suspense>
         <main className="mx-auto w-full max-w-6xl px-4 py-8">{children}</main>
-        <footer className="border-t border-borde px-4 py-6 text-center text-xs text-suave">
+        <footer className="border-t border-borde px-4 pt-6 pb-24 text-center text-xs text-suave">
           <p className="mb-2 text-sm text-texto">© {new Date().getFullYear()} Scrim Maniacos, <span className="text-acento">batalla por la gloria</span></p>
           Scrim Maniacos es un sitio de fans de Latinoamérica, sin afiliación con los creadores de Pokémon Champions,
           Honor of Kings ni Mobile Legends: Bang Bang.
-          <p className="mt-2"><Link href="/privacidad" className="underline hover:text-texto">Política de privacidad</Link></p>
+          <p className="mt-2"><EnlaceDiscord /><Link href="/privacidad" className="underline hover:text-texto">Política de privacidad</Link></p>
         </footer>
+        <Suspense><Asistente /></Suspense>
       </body>
     </html>
   );

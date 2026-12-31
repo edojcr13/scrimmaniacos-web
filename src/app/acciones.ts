@@ -10,6 +10,8 @@ import { getCruces, getFilasPersonajes } from "@/lib/supabase/personajes";
 import { CLASES_DATO, limpiarEdicion, type Clase } from "@/lib/champions/ediciones";
 import { limpiarEquipo, type Equipo } from "@/lib/champions/equipo";
 import { ORIGINAL, getBase } from "@/lib/champions/servidor";
+import { limpiarConfig, type Config } from "@/lib/comunidad";
+import { consultarDiscord } from "@/lib/supabase/comunidad";
 import { BUCKET, CUADROS } from "@/lib/cuadros";
 import { JUEGOS, MAX_HEROES, esJuego } from "@/lib/labels";
 import type { Juego } from "@/lib/types";
@@ -720,4 +722,26 @@ export async function borrarEquipoChampions(id: string): Promise<{ error?: strin
   const supabase = await createClient();
   const { error } = await supabase.from("champions_teams").delete().eq("id", id);
   return error ? { error: mensaje(error) } : {};
+}
+
+// ---------------------------------------------------------------------
+// Comunidad: Discord, Twitch y asistente
+// ---------------------------------------------------------------------
+
+export async function guardarComunidad(que: keyof Config, valor: object): Promise<{ error?: string; aviso?: string }> {
+  if (!["discord", "twitch", "bot"].includes(que)) return { error: "Eso no se puede guardar." };
+  const v = valor as Record<string, unknown>, limpio = limpiarConfig(que, v);
+  let aviso: string | undefined;
+  if (que === "discord" && typeof v.codigo === "string" && v.codigo.trim()) {
+    if (!limpio) return { error: "Ese enlace no parece una invitación de Discord." };
+    const s = await consultarDiscord((limpio as { codigo: string }).codigo);
+    if (s === "invalida") return { error: "Discord dice que esa invitación no existe o ya venció." };
+    aviso = !s ? "Guardado, pero no pudimos comprobar la invitación con Discord." : s.vence ? `Guardado: ${s.nombre}. Ojo: esta invitación vence el ${new Date(s.vence).toLocaleDateString("es", { day: "numeric", month: "long" })}. Crea una que no caduque.` : `Guardado: ${s.nombre}, ${s.miembros} miembros.`;
+  }
+  if (que === "twitch" && Array.isArray(v.canales) && v.canales.length !== (limpio as Config["twitch"]).canales.length) return { error: "Algún canal está repetido o no es válido. Escribe solo el nombre o el enlace de Twitch." };
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_site_config", { p_key: que, p_value: limpio ?? {} });
+  if (error) return { error: mensaje(error) };
+  revalidatePath("/", "layout");
+  return { aviso };
 }

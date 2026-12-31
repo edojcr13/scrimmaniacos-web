@@ -6,6 +6,8 @@ import { cerrarSesion } from "@/app/acciones";
 import { JUEGOS, LISTA_JUEGOS } from "@/lib/labels";
 import Avatar from "./Avatar";
 import Cuadro from "./Cuadro";
+import { Suspense } from "react";
+import { EnlaceEnVivo } from "./EnVivo";
 import EnlaceActivo from "./EnlaceActivo";
 
 export default async function Nav() {
@@ -22,12 +24,13 @@ export default async function Nav() {
           </span>
           <span>SCRIM <span className="text-acento">MANIACOS</span></span>
         </Link>
-        <nav aria-label="Juegos" className="order-3 flex w-full gap-5 text-sm font-semibold text-suave sm:order-none sm:w-auto">
+        <nav aria-label="Juegos" className="order-3 flex w-full flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-suave sm:order-none sm:w-auto">
           {LISTA_JUEGOS.map((j) => (
             <span key={j} data-juego={j}>
               <EnlaceActivo href={`/${j}`} className="hover:text-texto aria-[current=page]:text-acento">{JUEGOS[j].corto}</EnlaceActivo>
             </span>
           ))}
+          <Suspense><EnlaceEnVivo /></Suspense>
           {viewer?.profile.is_admin && <EnlaceActivo href="/admin" className="hover:text-texto aria-[current=page]:text-acento">Admin</EnlaceActivo>}
           {viewer?.profile.is_designer && !viewer.profile.is_admin && <EnlaceActivo href="/admin/apariencia" className="hover:text-texto aria-[current=page]:text-acento">Apariencia</EnlaceActivo>}
         </nav>

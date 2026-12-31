@@ -1,7 +1,7 @@
 export type Canal = { canal: string; nota: string };
 export type Config = { discord: { codigo: string } | null; twitch: { canales: Canal[] }; bot: { nombre: string; saludo: string; activo: boolean; propias: { p: string; r: string }[] } };
 
-export const BOT: Config["bot"] = { nombre: "Maniabot", saludo: "¡Hola! Pregúntame por torneos, scrims, héroes, Pokémon o cómo usar la página.", activo: true, propias: [] };
+export const BOT: Config["bot"] = { nombre: "MANNY", saludo: "¡Hola! Soy MANNY. Pregúntame por torneos, scrims, héroes, Pokémon o cómo usar la página.", activo: true, propias: [] };
 export const MAX_CANALES = 8;
 export const MAX_PROPIAS = 40;
 

@@ -38,7 +38,7 @@ export default function PrivacidadPage() {
       <Bloque titulo="Dónde se guardan">
         <p>Usamos Supabase para la base de datos y el inicio de sesión, con servidores en Estados Unidos, y Vercel para publicar la web. No vendemos tus datos ni los usamos para publicidad.</p>
         <p><b>Twitch y Discord:</b> al abrir la página En vivo se cargan el reproductor y el chat de Twitch, que pueden usar sus propias cookies. El enlace al servidor te lleva a Discord. Allí se aplican las políticas de esas empresas.</p>
-        <p><b>Asistente de dudas:</b> es automático y no guardamos lo que le escribes.</p>
+        <p><b>Asistente de dudas:</b> usa inteligencia artificial. Tu pregunta se envía por Vercel a un proveedor de IA, con la condición de que no la use para entrenar, y nosotros no la guardamos. No le escribas datos personales.</p>
         <p>Usamos cookies propias solo para mantener tu sesión abierta. La zona de práctica guarda tu draft en tu propio navegador.</p>
       </Bloque>
 

@@ -19,7 +19,7 @@ const palabras = (s: string) => clave(s).replace(/[^a-z0-9ñ' .-]/g, " ").split(
 const utiles = (s: string) => [...new Set(palabras(s).filter((p) => !VACIAS.has(p) && p.length > 1).map(raiz))];
 const y = (a: string[]) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")} y ${a.at(-1)}`);
 
-function juegoDe(q: string, ruta: string): Juego | null {
+export function juegoDe(q: string, ruta: string): Juego | null {
   const t = ` ${palabras(q).join(" ")} `;
   if (/ (pokemon|pokemones|champions|poke) /.test(t)) return "champions";
   if (/ (hok|honor|kings) /.test(t)) return "hok";
@@ -61,6 +61,18 @@ const TEMAS: Tema[] = [
 /** Nombres que también son palabras comunes: solo cuentan si la pregunta habla de personajes. */
 const COMUNES = new Set(["estes", "ata", "luna", "joy", "chicha", "alice", "angela", "cici", "nana", "irithel", "harley", "bruno", "arthur", "athena"]);
 const PISTAS = /\b(counter|counters|contra|gana|ganarle|heroe|tier|debil|debilidad|vencer|jugar|pickear|banear|sirve)\b/;
+
+/** Personajes nombrados en un texto, sin contar un nombre dentro de otro más largo. */
+export function mencionados<T extends { n: string }>(texto: string, l: T[]): T[] {
+  let t = ` ${clave(texto).replace(/[^a-z0-9ñ'’.& -]/g, " ").replace(/\s+/g, " ").trim()} `;
+  const pista = PISTAS.test(t) || palabras(texto).length <= 3;
+  return [...l].sort((a, b) => b.n.length - a.n.length).filter((x) => {
+    const k = clave(x.n);
+    if (!t.includes(` ${k} `) || (!pista && (COMUNES.has(k) || k.length <= 3))) return false;
+    t = t.replaceAll(` ${k} `, " · ");
+    return true;
+  });
+}
 
 async function personaje(q: string, j: Juego | null): Promise<Respuesta | null> {
   const lisa = ` ${clave(q).replace(/[^a-z0-9ñ'’.& -]/g, " ").replace(/\s+/g, " ").trim()} `, corta = palabras(q).length <= 2, pista = PISTAS.test(lisa);

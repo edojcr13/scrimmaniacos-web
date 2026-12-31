@@ -1,3 +1,4 @@
+import { DiscordCorto } from "@/components/Discord";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -85,6 +86,8 @@ export default async function TorneoPage({ params }: { params: Promise<{ id: str
           </p>
         )}
       </header>
+
+      {t.status !== "finalizado" && <DiscordCorto>Los avisos del torneo y la coordinación de las partidas van por nuestro Discord oficial.</DiscordCorto>}
 
       {t.status === "inscripciones" && (
         <section className="card p-6">

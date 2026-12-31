@@ -18,7 +18,7 @@ export default function PrivacidadPage() {
     <article className="mx-auto max-w-2xl space-y-8 leading-relaxed">
       <header>
         <h1 className="titulo">Política de privacidad</h1>
-        <p className="mt-2 text-sm text-suave">Vigente desde el 29 de diciembre de 2026.</p>
+        <p className="mt-2 text-sm text-suave">Vigente desde el 30 de diciembre de 2026.</p>
       </header>
 
       <p>Scrim Maniacos es una comunidad de jugadores de Latinoamérica. Aquí explicamos qué datos guardamos, para qué y quién puede verlos.</p>
@@ -37,7 +37,9 @@ export default function PrivacidadPage() {
 
       <Bloque titulo="Dónde se guardan">
         <p>Usamos Supabase para la base de datos y el inicio de sesión, con servidores en Estados Unidos, y Vercel para publicar la web. No vendemos tus datos ni los usamos para publicidad.</p>
-        <p>Usamos cookies solo para mantener tu sesión abierta. La zona de práctica guarda tu draft en tu propio navegador.</p>
+        <p><b>Twitch y Discord:</b> al abrir la página En vivo se cargan el reproductor y el chat de Twitch, que pueden usar sus propias cookies. El enlace al servidor te lleva a Discord. Allí se aplican las políticas de esas empresas.</p>
+        <p><b>Asistente de dudas:</b> es automático y no guardamos lo que le escribes.</p>
+        <p>Usamos cookies propias solo para mantener tu sesión abierta. La zona de práctica guarda tu draft en tu propio navegador.</p>
       </Bloque>
 
       <Bloque titulo="Cómo cambiar o borrar tus datos">

@@ -58,7 +58,7 @@ export default function PanelComunidad({ config, esDueno }: { config: Config; es
         {canales.length < MAX_CANALES && <button type="button" className="text-sm font-semibold text-acento hover:underline" onClick={() => setCanales([...canales, { canal: "", nota: "" }])}>Agregar canal</button>}
       </Bloque>
       {esDueno && (
-        <Bloque clave="bot" titulo="Asistente de dudas" valor={bot} ayuda="Responde con la información de la web: torneos, scrims, equipos, héroes y Pokémon. Agrega aquí las respuestas que solo tú sabes, como horarios o reglas; tienen prioridad.">
+        <Bloque clave="bot" titulo="MANNY, el asistente" valor={bot} ayuda="Responde con IA usando los datos de la web: torneos, scrims, héroes, Pokémon y cómo usar la página. Agrega aquí lo que solo tú sabes, como horarios, premios o reglas: lo tomará como la respuesta oficial.">
           <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold"><input type="checkbox" className="size-5 accent-acento" checked={bot.activo} onChange={(e) => setBot({ ...bot, activo: e.target.checked })} />Mostrarlo en la web</label>
           <div className="grid gap-4 sm:grid-cols-[12rem_1fr]">
             <div><label className="label" htmlFor="bn">Nombre</label><input id="bn" className="input" maxLength={24} value={bot.nombre} onChange={(e) => setBot({ ...bot, nombre: e.target.value })} /></div>

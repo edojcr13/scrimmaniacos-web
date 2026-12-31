@@ -15,7 +15,7 @@ export default async function ComunidadPage() {
     <div className="mx-auto max-w-3xl">
       <Link href="/admin" className="text-sm text-acento hover:underline">Volver a administración</Link>
       <h1 className="titulo mt-2">Comunidad</h1>
-      <p className="mt-2 mb-6 text-sm text-suave">El Discord oficial, los canales que transmiten y el asistente que responde dudas.</p>
+      <p className="mt-2 mb-6 text-sm text-suave">El Discord oficial, las redes, los canales que transmiten y el asistente que responde dudas.</p>
       <PanelComunidad config={await getConfig()} esDueno={!!viewer.profile.is_owner} />
     </div>
   );

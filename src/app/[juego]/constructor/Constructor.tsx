@@ -12,6 +12,7 @@ import { prepararCalculo } from "@/lib/champions/calculo";
 import { LLEVAS, limpiarEquipo, megaDe, nueva, revisarEquipo, revisarPieza, sugerir, type Equipo, type Formato, type Pieza } from "@/lib/champions/equipo";
 import type { Base } from "@/lib/champions/tipos";
 import { TIPOS } from "@/lib/practica/pokemon";
+import Analista from "./Analista";
 import EditorPieza from "./EditorPieza";
 
 const BORRADOR = "sm-champions-equipo";
@@ -171,6 +172,8 @@ export default function Constructor({ b, personajes, megas, mios, inicial, de, c
           onQuitar={() => { cambiar({ data: otros(sel) }); setSel(Math.max(0, sel - 1)); }}
         />
       ) : <p className="card p-6 text-center text-sm text-suave">Agrega tu primer Pokémon para empezar.</p>}
+
+      {e.data.length > 0 && <Analista eq={e.data} f={e.format} b={b} img={img} onAplicar={(data) => cambiar({ data })} />}
 
       {e.data.length > 1 && (
         <section className="space-y-6">

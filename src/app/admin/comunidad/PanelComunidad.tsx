@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { guardarComunidad } from "@/app/acciones";
-import { MAX_CANALES, MAX_PROPIAS, urlDiscord, type Config } from "@/lib/comunidad";
+import { LISTA_REDES, MAX_CANALES, MAX_PROPIAS, REDES, urlDiscord, type Config } from "@/lib/comunidad";
 
 function Bloque({ titulo, ayuda, clave, valor, children }: { titulo: string; ayuda: React.ReactNode; clave: keyof Config; valor: object; children: React.ReactNode }) {
   const router = useRouter();
@@ -32,6 +32,7 @@ function Bloque({ titulo, ayuda, clave, valor, children }: { titulo: string; ayu
 
 export default function PanelComunidad({ config, esDueno }: { config: Config; esDueno: boolean }) {
   const [discord, setDiscord] = useState(config.discord ? urlDiscord(config.discord.codigo) : "");
+  const [redes, setRedes] = useState(config.redes);
   const [canales, setCanales] = useState(config.twitch.canales.length ? config.twitch.canales : [{ canal: "", nota: "" }]);
   const [bot, setBot] = useState(config.bot);
   const canal = (i: number, x: object) => setCanales(canales.map((c, k) => (k === i ? { ...c, ...x } : c)));
@@ -43,6 +44,13 @@ export default function PanelComunidad({ config, esDueno }: { config: Config; es
         <Bloque clave="discord" titulo="Discord oficial" valor={{ codigo: discord }} ayuda="En tu servidor: Invitar gente, Editar enlace de invitación, elige que no caduque y sin límite de usos. Déjalo vacío para quitarlo de la web.">
           <div><label className="label" htmlFor="discord">Enlace de invitación</label><input id="discord" className="input" placeholder="https://discord.gg/tucodigo" value={discord} onChange={(e) => setDiscord(e.target.value)} /></div>
           <p className="text-sm text-suave">Opcional: activa el widget en Ajustes del servidor, Interacción, para mostrar también cuánta gente hay en los canales de voz.</p>
+        </Bloque>
+      )}
+      {esDueno && (
+        <Bloque clave="redes" titulo="Redes sociales" valor={redes} ayuda="Salen en la portada y al pie de todas las páginas. Deja vacía la que no uses.">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {LISTA_REDES.map((r) => <div key={r}><label className="label" htmlFor={`r-${r}`}>{REDES[r].nombre}</label><input id={`r-${r}`} className="input" placeholder={`https://www.${REDES[r].sitios[0]}/…`} value={redes[r] ?? ""} onChange={(e) => setRedes({ ...redes, [r]: e.target.value })} /></div>)}
+          </div>
         </Bloque>
       )}
       <Bloque clave="twitch" titulo="Canales de Twitch" valor={{ canales: canales.filter((c) => c.canal.trim()) }} ayuda="Los casters que transmiten torneos y scrims. La web detecta sola cuándo están en vivo.">

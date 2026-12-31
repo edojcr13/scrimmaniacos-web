@@ -7,7 +7,7 @@ export const getConfig = cache(async (): Promise<Config> => {
   const supabase = await createClient();
   const { data } = await supabase.from("site_config").select("key, value");
   const de = (k: string) => (data ?? []).find((f) => f.key === k)?.value as Record<string, unknown> | undefined;
-  return { discord: limpiarConfig("discord", de("discord")), twitch: limpiarConfig("twitch", de("twitch")), bot: limpiarConfig("bot", de("bot")) };
+  return { redes: limpiarConfig("redes", de("redes")), discord: limpiarConfig("discord", de("discord")), twitch: limpiarConfig("twitch", de("twitch")), bot: limpiarConfig("bot", de("bot")) };
 });
 
 /** Twitch redirige la miniatura del directo cuando el canal no está transmitiendo. */

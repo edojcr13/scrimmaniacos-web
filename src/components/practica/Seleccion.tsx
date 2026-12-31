@@ -6,6 +6,7 @@ import { buscador, type Personaje } from "@/lib/catalogo";
 import { TIPOS, eficacia, type Miembro, type Tipo } from "@/lib/practica/pokemon";
 import { Distintivo } from "./Distintivo";
 import Quiz from "./Quiz";
+import TablaTipos from "./TablaTipos";
 
 type Equipos = { yo: Miembro[]; rival: Miembro[] };
 const seis = (): Miembro[] => Array.from({ length: 6 }, () => ({ n: "", t1: "", t2: "" }));
@@ -40,16 +41,21 @@ export default function Seleccion({ lista }: { lista: Personaje[] }) {
   const riesgos = defensa.filter((d) => d.debiles >= 2 && d.debiles > d.resisten).sort((a, b) => b.debiles - a.debiles);
   const sinCubrir = TIPOS.filter((t) => !yo.some((m) => tipos(m).some((a) => eficacia(a, [t]) > 1)));
 
+  /** Tres ejercicios: qué la golpea fuerte, qué aguanta un ataque y a quién golpea fuerte. */
   const generar = () => {
-    let d: Tipo[] = [], bien: Tipo[] = [];
-    while (!bien.length || TIPOS.length - bien.length < 3) {
-      const a = azar(TIPOS), b = azar(TIPOS);
-      d = a === b ? [a] : [a, b];
-      bien = TIPOS.filter((t) => eficacia(t, d) > 1);
+    for (;;) {
+      const modo = azar(["debil", "aguanta", "ataca"] as const), a = azar(TIPOS), b = azar(TIPOS), d = modo !== "debil" || a === b ? [a] : [a, b];
+      const bien = modo === "debil" ? TIPOS.filter((t) => eficacia(t, d) > 1) : modo === "ataca" ? TIPOS.filter((t) => eficacia(a, [t]) > 1) : TIPOS.filter((t) => eficacia(a, [t]) < 1);
+      const mal = TIPOS.filter((t) => !bien.includes(t));
+      if (!bien.length || mal.length < 3) continue;
+      const opciones: Tipo[] = [azar(bien)];
+      while (opciones.length < 4) { const x = azar(mal); if (!opciones.includes(x)) opciones.push(x); }
+      const [texto, explicacion] = modo === "debil"
+        ? [`¿Qué tipo es muy eficaz contra ${d.join("/")}?`, `Contra ${d.join("/")} son muy eficaces: ${y([...bien])}.`]
+        : modo === "ataca" ? [`Atacas con ${a}. ¿A qué tipo le pegas x2?`, `${a} es muy eficaz contra: ${y([...bien])}.`]
+          : [`Te atacan con ${a}. ¿Qué tipo aguanta mejor el golpe?`, `Resisten o no reciben daño de ${a}: ${y([...bien])}.`];
+      return { texto, opciones: opciones.sort(() => Math.random() - 0.5), correctas: [...bien], explicacion };
     }
-    const opciones: Tipo[] = [azar(bien)];
-    while (opciones.length < 4) { const x = azar(TIPOS); if (!opciones.includes(x) && !bien.includes(x)) opciones.push(x); }
-    return { texto: `¿Qué tipo es muy eficaz contra ${d.join("/")}?`, opciones: opciones.sort(() => Math.random() - 0.5), correctas: [...bien], explicacion: `Contra ${d.join("/")} son muy eficaces: ${y([...bien])}.` };
   };
 
   const equipo = (lado: keyof Equipos, titulo: string) => (
@@ -116,7 +122,8 @@ export default function Seleccion({ lista }: { lista: Personaje[] }) {
         )}
       </section>
 
-      <Quiz titulo="Entrena los tipos" intro="Te damos un tipo o una combinación y eliges qué la golpea con ventaja." generar={generar} />
+      <TablaTipos />
+      <Quiz titulo="Entrena los tipos" intro="Preguntas al azar para memorizar la tabla: qué golpea fuerte, qué aguanta y a quién le pegas con ventaja." generar={generar} />
       <p className="text-xs text-suave">El análisis usa solo los tipos. No considera habilidades, movimientos, objetos ni megaevoluciones, y no indica qué Pokémon permite el reglamento vigente.</p>
     </div>
   );

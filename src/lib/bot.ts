@@ -1,7 +1,7 @@
 import { datosMoba, clave } from "@/lib/catalogo";
 import { defensas, enfrentar, naturalezasUtiles, objetosUtiles, roles, sinergias } from "@/lib/champions/ficha";
 import { getBase } from "@/lib/champions/servidor";
-import { urlDiscord } from "@/lib/comunidad";
+import { LISTA_REDES, REDES, urlDiscord } from "@/lib/comunidad";
 import { JUEGOS, LISTA_JUEGOS } from "@/lib/labels";
 import { TIPOS, eficacia, type Tipo } from "@/lib/practica/pokemon";
 import { getConfig, getEnVivo } from "@/lib/supabase/comunidad";
@@ -53,6 +53,7 @@ const TEMAS: Tema[] = [
     return { t: j === "champions" ? "En Práctica pones tus seis Pokémon y los del rival, y te dice a quién llevar." : "En Práctica simulas picks y bans y ves sugerencias según lo que elige el rival, con el tier de cada héroe.", enlaces: abrir("practica", "Práctica", j) };
   } },
   { k: "constructor armar team builder construir objeto naturaleza habilidad movimiento movimientos configuracion mega megaevolucion seis", r: () => ({ t: "En el Constructor eliges tus seis Pokémon. El botón «Sugerir configuración» te llena objeto, movimientos, naturaleza y puntos, y la página avisa de lo que choca y de lo que combina.", enlaces: [{ t: "Abrir el Constructor", u: "/champions/constructor" }, { t: "Fichas de Pokémon", u: "/champions/fichas" }] }) },
+  { k: "redes sociales instagram insta ig tiktok facebook fb youtube seguir seguirlos", r: async () => { const { redes } = await getConfig(), m = LISTA_REDES.filter((r) => redes[r]); return m.length ? { t: "Síguenos en nuestras redes oficiales:", enlaces: m.map((r) => ({ t: REDES[r].nombre, u: redes[r]! })) } : { t: "Todavía no hay redes cargadas en la web." }; } },
   { k: "discord dc voz hablar comunicar comunicacion comunidad servidor grupo chat ayuda soporte", r: async () => { const { discord } = await getConfig(); return discord ? { t: "El Discord oficial es el lugar para hablar, coordinar partidas y pedir ayuda al staff.", enlaces: [{ t: "Entrar al Discord", u: urlDiscord(discord.codigo) }] } : { t: "Pronto pondremos aquí el enlace de nuestro Discord oficial." }; } },
   { k: "vivo transmision transmisiones stream streaming directo caster casters ver twitch transmiten transmite transmitir transmitiendo", r: async () => { const c = await getEnVivo(), v = c.filter((x) => x.vivo); return { t: v.length ? `Ahora mismo transmite ${y(v.map((x) => x.nota || x.canal))}.` : "Ahora nadie está transmitiendo. Cuando un caster empiece, verás un punto rojo en el menú.", enlaces: c.length ? [{ t: "Ir a En vivo", u: "/en-vivo" }] : undefined }; } },
   { k: "privacidad datos borrar eliminar correo", r: () => ({ t: "En la política de privacidad explicamos qué datos guardamos, quién los ve y cómo borrar tu cuenta.", enlaces: [{ t: "Política de privacidad", u: "/privacidad" }] }) },

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Discord from "@/components/Discord";
 import { AvisoEnVivo } from "@/components/EnVivo";
 import Cuadro from "@/components/Cuadro";
+import Redes from "@/components/Redes";
 import Emblema from "@/components/Emblema";
 import { JUEGOS, LISTA_JUEGOS } from "@/lib/labels";
 import { getCuadros } from "@/lib/supabase/cuadros";
@@ -42,7 +43,7 @@ export default async function Portada() {
           </Link>
         ))}
       </div>
-      <div className="mt-10"><Suspense><Discord /></Suspense></div>
+      <div className="mt-10 space-y-6"><Suspense><Discord /></Suspense><Suspense><Redes /></Suspense></div>
     </div>
   );
 }

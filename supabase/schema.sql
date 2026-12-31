@@ -1292,11 +1292,13 @@ grant execute on function public.admin_users() to authenticated;
 
 -- Enlaces de la comunidad (Discord, Twitch) y datos del asistente. Se leen en toda la web.
 create table if not exists public.site_config (
-  key        text primary key check (key in ('discord', 'twitch', 'bot')),
+  key        text primary key check (key in ('discord', 'twitch', 'bot', 'redes')),
   value      jsonb not null check (jsonb_typeof(value) = 'object' and pg_column_size(value) < 40000),
   updated_by uuid references public.profiles (id) on delete set null,
   updated_at timestamptz not null default now()
 );
+alter table public.site_config drop constraint if exists site_config_key_check;
+alter table public.site_config add constraint site_config_key_check check (key in ('discord', 'twitch', 'bot', 'redes'));
 alter table public.site_config enable row level security;
 drop policy if exists "lectura publica" on public.site_config;
 create policy "lectura publica" on public.site_config for select using (true);
@@ -1314,7 +1316,7 @@ begin
   end if;
   insert into public.site_config (key, value, updated_by) values (p_key, p_value, auth.uid())
   on conflict (key) do update set value = excluded.value, updated_by = excluded.updated_by, updated_at = now();
-  perform public._log('Cambió la comunidad', case p_key when 'discord' then 'Discord' when 'twitch' then 'Canales de Twitch' else 'Asistente' end);
+  perform public._log('Cambió la comunidad', case p_key when 'discord' then 'Discord' when 'twitch' then 'Canales de Twitch' when 'redes' then 'Redes sociales' else 'Asistente' end);
 end $$;
 revoke execute on function public.set_site_config(text, jsonb) from public, anon;
 grant execute on function public.set_site_config(text, jsonb) to authenticated;

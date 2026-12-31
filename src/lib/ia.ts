@@ -3,7 +3,7 @@ import { datosMoba } from "@/lib/catalogo";
 import { defensas, enfrentar, naturalezasUtiles, objetosUtiles, roles, sinergias } from "@/lib/champions/ficha";
 import { getBase } from "@/lib/champions/servidor";
 import { ESTADISTICAS } from "@/lib/champions/tipos";
-import { urlDiscord } from "@/lib/comunidad";
+import { LISTA_REDES, REDES, urlDiscord } from "@/lib/comunidad";
 import { JUEGOS } from "@/lib/labels";
 import { getConfig, getEnVivo } from "@/lib/supabase/comunidad";
 import { getCruces, getFilasPersonajes } from "@/lib/supabase/personajes";
@@ -22,7 +22,7 @@ Scrim Maniacos es una comunidad de Latinoamérica de Pokémon Champions (/champi
 - Scrims: /JUEGO/scrims. Se acepta una abierta o se publica con fecha y Bo1, Bo3, Bo5 o Bo7. Al terminar, cualquiera de los dos publica el marcador.
 - Torneos: /JUEGO/torneos. Pulsar Inscribirme (el capitán si es por equipos). Al cerrar, se sortean los cruces. Uno reporta el marcador y el rival confirma; si no están de acuerdo, se abre una disputa que resuelve un administrador. Eliminación simple.
 - Ranking: /JUEGO/ranking. 3 puntos por serie ganada en torneo oficial y 10 por título. Un pase sin jugar no suma.
-- Práctica: /hok/practica y /mlbb/practica simulan el draft con sugerencias; /champions/practica dice a quién llevar contra un rival, solo por tipos.
+- Práctica: /hok/practica y /mlbb/practica simulan el draft con sugerencias; /champions/practica dice a quién llevar contra un rival, solo por tipos, y trae la tabla de tipos con ejercicios para memorizarla.
 - Fichas de Pokémon: /champions/fichas. Constructor de equipos: /champions/constructor, con configuración sugerida, avisos y guardado de hasta 50 equipos.
 - En vivo: /en-vivo, transmisiones de los casters. Privacidad y borrar la cuenta: /privacidad.`;
 
@@ -38,7 +38,7 @@ Reglas:
 - Si una página ayuda, enlázala así: [Texto](/ruta), con rutas que aparezcan en los datos. Como mucho 3 enlaces, al final. No uses negritas, tablas ni títulos.`;
 
 async function contexto(q: string, previos: string, ruta: string): Promise<string> {
-  const { bot, discord } = await getConfig(), todo = `${previos} ${q}`, j = juegoDe(q, "") ?? juegoDe(previos, ruta);
+  const { bot, discord, redes } = await getConfig(), todo = `${previos} ${q}`, j = juegoDe(q, "") ?? juegoDe(previos, ruta);
   const supabase = await createClient();
   const [{ data: torneos }, vivos, b, fh, fm, ch, cm] = await Promise.all([
     supabase.from("tournaments").select("id, name, game, status, mode, best_of, starts_at, max_participants").in("status", ["inscripciones", "en_curso"]).order("created_at", { ascending: false }).limit(10),
@@ -46,6 +46,8 @@ async function contexto(q: string, previos: string, ruta: string): Promise<strin
   ]);
   const p: string[] = [GUIA, `HOY: ${new Date().toLocaleDateString("es", { dateStyle: "full", timeZone: "America/Lima" })}. El usuario está en la página ${ruta}.`];
   p.push(discord ? `DISCORD OFICIAL: ${urlDiscord(discord.codigo)}. Es donde la comunidad habla, coordina por voz y pide ayuda al staff.` : "DISCORD OFICIAL: todavía sin enlace en la web.");
+  const mias = LISTA_REDES.filter((r) => redes[r]);
+  if (mias.length) p.push(`REDES SOCIALES OFICIALES: ${mias.map((r) => `${REDES[r].nombre} (${REDES[r].que}): ${redes[r]}`).join("; ")}.`);
   p.push(`TORNEOS ABIERTOS O EN CURSO: ${torneos?.length ? (torneos as Record<string, unknown>[]).map((t) => `${t.name} (${t.game}, ${t.status}, ${t.mode}, Bo${t.best_of}, cupo ${t.max_participants}${t.starts_at ? `, inicia ${new Date(t.starts_at as string).toLocaleString("es", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Lima" })} hora de Lima` : ""}) /torneos/${t.id}`).join("; ") : "ninguno ahora"}.`);
   p.push(`TRANSMISIONES: ${vivos.length ? vivos.map((v) => `${v.canal}${v.nota ? ` (${v.nota})` : ""}: ${v.vivo ? "EN VIVO" : "sin transmitir"}`).join("; ") : "sin canales cargados"}.`);
   if (bot.propias.length) p.push(`RESPUESTAS DE LA ADMINISTRACIÓN (tienen prioridad):\n${bot.propias.map((x) => `- ${x.p} → ${x.r}`).join("\n")}`);
@@ -71,12 +73,12 @@ async function contexto(q: string, previos: string, ruta: string): Promise<strin
   return p.join("\n\n");
 }
 
-/** Separa los enlaces del texto y descarta los que no llevan a la web o al Discord oficial. */
-function leer(texto: string, discord: string | null): Respuesta {
+/** Separa los enlaces del texto y descarta los que no llevan a la web o a los sitios oficiales de la comunidad. */
+function leer(texto: string, externos: string[]): Respuesta {
   const enlaces: Enlace[] = [];
   const t = texto.replace(/\[([^\]\n]{1,80})\]\(([^)\s]+)\)/g, (_, n: string, u: string) => {
     const ruta = u.replace(/^https?:\/\/(?:www\.)?scrimmaniacos\.com(?=\/)/, "");
-    if ((/^\/(?!\/)[\w\-/?=]*$/.test(ruta) || ruta === discord) && !enlaces.some((e) => e.u === ruta)) { enlaces.push({ t: n, u: ruta }); return ""; }
+    if ((/^\/(?!\/)[\w\-/?=]*$/.test(ruta) || externos.includes(ruta)) && !enlaces.some((e) => e.u === ruta)) { enlaces.push({ t: n, u: ruta }); return ""; }
     return n;
   }).replace(/\*\*/g, "").replace(/^#+\s*/gm, "").replace(/^[\s•-]*$/gm, "").replace(/[ \t]+([.,;])/g, "$1").replace(/\n{3,}/g, "\n\n").trim();
   return { t: t.slice(0, 2000) || "Mira esto:", ...(enlaces.length && { enlaces: enlaces.slice(0, 3) }) };
@@ -86,7 +88,7 @@ function leer(texto: string, discord: string | null): Respuesta {
 export async function conversar(q: string, turnos: Turno[], ruta: string, token: string | null): Promise<{ r: Respuesta; via: string }> {
   let via = token ? "" : "sin-token";
   if (token) {
-    const { bot, discord } = await getConfig();
+    const { bot, discord, redes } = await getConfig();
     const previos = turnos.filter((x) => x.mio).slice(-3).map((x) => x.t).join(" ");
     const system = `${reglas(bot.nombre)}\n\nDATOS\n${await contexto(q, previos, ruta)}`;
     const messages = [{ role: "system", content: system }, ...turnos.map((x) => ({ role: x.mio ? "user" : "assistant", content: x.t })), { role: "user", content: q }];
@@ -104,7 +106,7 @@ export async function conversar(q: string, turnos: Turno[], ruta: string, token:
           continue;
         }
         const texto = ((await x.json()) as { choices?: { message?: { content?: string } }[] }).choices?.[0]?.message?.content?.trim();
-        if (texto) return { r: leer(texto, discord && urlDiscord(discord.codigo)), via: `ia:${model.split("/")[1]}` };
+        if (texto) return { r: leer(texto, [...(discord ? [urlDiscord(discord.codigo)] : []), ...Object.values(redes)]), via: `ia:${model.split("/")[1]}` };
         via += `${via && ","}${model.split("/")[1]}:vacio`;
       } catch (e) {
         via += `${via && ","}${model.split("/")[1]}:${e instanceof Error ? e.name : "error"}`;

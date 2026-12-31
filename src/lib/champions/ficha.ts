@@ -128,8 +128,8 @@ const APROVECHA: Record<string, { habs: string[]; tipo?: Tipo; movs: string[] }>
 };
 const ATRAE: Record<string, Tipo> = { lightningrod: "Eléctrico", stormdrain: "Agua" };
 
-/** Una razón por la que dos Pokémon funcionan juntos, con su peso. */
-export function combinar(p: Pokemon, q: Pokemon, b: Base): { v: number; porque: string }[] {
+/** Una razón por la que dos Pokémon funcionan juntos, con su peso. En individual no cuenta lo que exige estar los dos en el campo. */
+export function combinar(p: Pokemon, q: Pokemon, b: Base, dobles = true): { v: number; porque: string }[] {
   const r: { v: number; porque: string }[] = [], H = (h: string) => b.habilidades[h].n, M = (m: string) => b.movimientos[m].n;
   for (const [u, w] of [[p, q], [q, p]] as const) {
     for (const h of u.h) {
@@ -140,15 +140,16 @@ export function combinar(p: Pokemon, q: Pokemon, b: Base): { v: number; porque: 
         else if (mw && mejorAtaque(w.s) >= 90) r.push({ v: 6, porque: `${u.n} pone ${PONE[h]} y mejora ${M(mw)} de ${w.n}.` });
         else if (a.tipo && w.t.includes(a.tipo) && mejorAtaque(w.s) >= 105) r.push({ v: 5, porque: `${u.n} pone ${PONE[h]} y potencia los ataques de tipo ${a.tipo} de ${w.n}.` });
       }
+      if (!dobles) continue;
       if (ATRAE[h] && eficacia(ATRAE[h], w.t) > 1) r.push({ v: 7, porque: `${H(h)} de ${u.n} atrae los ataques de tipo ${ATRAE[h]} que golpearían fuerte a ${w.n}.` });
       if (h === "commander" && w.id === "dondozo") r.push({ v: 12, porque: `${H(h)} mete a ${u.n} en la boca de Dondozo y le sube 2 niveles todas las características.` });
       if ((h === "friendguard") && w.s[0] * Math.min(w.s[DEF], w.s[SPD]) < 6000) r.push({ v: 4, porque: `${H(h)} de ${u.n} reduce un 25 % el daño que recibe ${w.n}, que es frágil.` });
     }
     const red = u.m.find((x) => x === "followme" || x === "ragepowder"), mej = w.m.find((x) => MEJORAS.slice(0, 9).includes(x));
-    if (red && mej && mejorAtaque(w.s) >= 100) r.push({ v: 6, porque: `${M(red)} de ${u.n} le da a ${w.n} un turno para usar ${M(mej)}.` });
+    if (dobles && red && mej && mejorAtaque(w.s) >= 100) r.push({ v: 6, porque: `${M(red)} de ${u.n} le da a ${w.n} un turno para usar ${M(mej)}.` });
     if (u.m.includes("trickroom") && w.s[VEL] <= 50 && mejorAtaque(w.s) >= 105) r.push({ v: 6, porque: `${M("trickroom")} de ${u.n} hace que ${w.n}, con ${w.s[VEL]} de Velocidad base, ataque primero.` });
     if (u.m.includes("tailwind") && w.s[VEL] >= 60 && w.s[VEL] <= 105 && mejorAtaque(w.s) >= 115) r.push({ v: 4, porque: `${M("tailwind")} de ${u.n} dobla la Velocidad de ${w.n}, que pega fuerte.` });
-    if (u.m.includes("earthquake") && u.t.includes("Tierra") && u.s[ATK] >= 100 && (w.t.includes("Volador") || w.h.every((h) => h === "levitate"))) r.push({ v: 5, porque: `${u.n} puede usar ${M("earthquake")} sin dañar a ${w.n}.` });
+    if (dobles && u.m.includes("earthquake") && u.t.includes("Tierra") && u.s[ATK] >= 100 && (w.t.includes("Volador") || w.h.every((h) => h === "levitate"))) r.push({ v: 5, porque: `${u.n} puede usar ${M("earthquake")} sin dañar a ${w.n}.` });
   }
   const deb = (x: Pokemon) => TIPOS.filter((t) => eficacia(t, x.t) > 1);
   const dp = deb(p), dq = deb(q), cubre = dp.filter((t) => eficacia(t, q.t) < 1), vuelta = dq.filter((t) => eficacia(t, p.t) < 1), comun = dp.filter((t) => dq.includes(t));

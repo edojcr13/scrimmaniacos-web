@@ -98,8 +98,9 @@ export async function conversar(q: string, turnos: Turno[], ruta: string, token:
           body: JSON.stringify({ model, messages, max_tokens: 800, providerOptions: { gateway: { disallowPromptTraining: true } } }),
         });
         if (!x.ok) {
-          via += `${via && ","}${model.split("/")[1]}:${x.status}`;
-          console.error("MANNY", model, x.status, (await x.text()).slice(0, 300));
+          const cuerpo = await x.text(), tipo = /"type"\s*:\s*"([a-z_]{1,60})"/.exec(cuerpo)?.[1] ?? "";
+          via += `${via && ","}${model.split("/")[1]}:${x.status}${tipo && `-${tipo}`}`;
+          console.error("MANNY", model, x.status, cuerpo.slice(0, 300));
           continue;
         }
         const texto = ((await x.json()) as { choices?: { message?: { content?: string } }[] }).choices?.[0]?.message?.content?.trim();

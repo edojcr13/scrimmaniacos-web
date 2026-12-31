@@ -32,9 +32,9 @@ type Tema = { k: string; r: (j: Juego | null) => Respuesta | Promise<Respuesta> 
 const TEMAS: Tema[] = [
   { k: "torneo torneos inscribir inscribirme inscripcion inscripciones copa competir bracket", r: async (j) => {
     const supabase = await createClient();
-    let c = supabase.from("tournaments").select("id, name, game").eq("status", "inscripciones").order("created_at", { ascending: false }).limit(5);
+    let c = supabase.from("tournaments").select("id, name, game").eq("status", "inscripciones");
     if (j) c = c.eq("game", j);
-    const { data } = await c, l = (data ?? []) as { id: string; name: string; game: Juego }[];
+    const { data } = await c.order("created_at", { ascending: false }).limit(5), l = (data ?? []) as { id: string; name: string; game: Juego }[];
     const como = "Entra con tu cuenta, abre el torneo y pulsa Inscribirme. Si es por equipos, inscribe el capitán.";
     return l.length ? { t: `Hay ${l.length === 1 ? "un torneo" : `${l.length} torneos`} con inscripciones abiertas. ${como}`, enlaces: l.map((x) => ({ t: `${x.name} (${JUEGOS[x.game].corto})`, u: `/torneos/${x.id}` })) } : { t: `Ahora no hay inscripciones abiertas${j ? ` de ${JUEGOS[j].corto}` : ""}. Cuando abran: ${como.charAt(0).toLowerCase() + como.slice(1)}`, enlaces: abrir("torneos", "Torneos", j) };
   } },

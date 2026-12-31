@@ -24,6 +24,7 @@ Scrim Maniacos es una comunidad de Latinoamérica de Pokémon Champions (/champi
 - Ranking: /JUEGO/ranking. 3 puntos por serie ganada en torneo oficial y 10 por título. Un pase sin jugar no suma.
 - Práctica: /hok/practica y /mlbb/practica simulan el draft con sugerencias; /champions/practica dice a quién llevar contra un rival, solo por tipos, y trae la tabla de tipos con ejercicios para memorizarla.
 - Fichas de Pokémon: /champions/fichas. Constructor de equipos: /champions/constructor, con configuración sugerida, avisos y guardado de hasta 50 equipos.
+- Calculadora de daño: /champions/calculadora, abierta a todos sin cuenta. Dice cuánta vida quita cada ataque, en cuántos golpes derrota al rival y qué objetos, climas, habilidades o aliados suben o bajan ese daño.
 - En vivo: /en-vivo, transmisiones de los casters. Privacidad y borrar la cuenta: /privacidad.`;
 
 const reglas = (nombre: string) => `Eres ${nombre}, la mascota y asistente de Scrim Maniacos: un robot gamer con gorra y audífonos, alegre y directo. Respondes en español latino con tuteo, claro y breve: de 1 a 5 frases, o una lista corta con guiones si ayuda.

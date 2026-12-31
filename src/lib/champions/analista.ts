@@ -129,7 +129,7 @@ export function evaluar(eq: Pieza[], f: Formato, b: Base): Evaluacion {
   // Tipos, parejas, control y detalle
   const rev = revisarEquipo(eq, f, b), tipos = media(rev.tipos.map((t) => (t.debiles.length >= 3 && t.aguantan.length < 2 ? 0 : t.debiles.length > t.aguantan.length ? 0.5 : 1))) * 100;
   let pareja = 0;
-  ps.forEach((p, i) => ps.slice(i + 1).forEach((q) => { pareja += Math.min(9, Math.max(0, ...combinar(p, q, b).map((x) => x.v))); }));
+  ps.forEach((p, i) => ps.slice(i + 1).forEach((q) => { pareja += Math.min(9, Math.max(0, ...combinar(p, q, b, f === "dobles").map((x) => x.v))); }));
   const posibles = (total * (total - 1)) / 2 || 1, sinergia = pareja / posibles;
   const control = FUNCION[f].filter(([, ms, hs]) => ps.some((p) => p.m.some((m) => ms.includes(m)) || p.h.some((h) => hs.includes(h)))).map(([n]) => n);
   const prec = eq.flatMap((z) => z.mov.filter((m) => b.movimientos[m].c !== "X").map((m) => b.movimientos[m].a || 100)), precision = media(prec);
@@ -168,7 +168,7 @@ export function planear(ev: Evaluacion, f: Formato, b: Base): Plan {
   const porque: string[] = [], nombres = (l: Miembro[]) => y(l.map((m) => m.n));
   let estilo = "Equilibrado";
   const clima = hab(CLIMA), campo = hab(CAMPO), sala = con("trickroom"), viento = con("tailwind"), lentos = ms.filter((m) => m.vel < 85), rapidos = ms.filter((m) => m.vel >= 150), guia = con("followme", "ragepowder");
-  const bocado = ms.find((m) => m.p.h.includes("commander")), dondo = ms.find((m) => m.z.id === "dondozo");
+  const bocado = f === "individual" ? undefined : ms.find((m) => m.p.h.includes("commander")), dondo = ms.find((m) => m.z.id === "dondozo");
   const dueto = (m: Miembro) => ev.rev.sinergias.filter((x) => x.porque.startsWith(`${m.p.n} pone `));
   const ayuda = (m: Miembro) => ev.rev.sinergias.filter((x) => x.a === m.p.n || x.b === m.p.n);
   if (bocado && dondo) { estilo = "Dúo con Dondozo"; porque.push(`${bocado.p.n} entra en la boca de ${dondo.n} con ${H("commander")} y le sube 2 niveles todas las características. Mientras está dentro no ataca${megaDe(bocado.z, b) ? " ni megaevoluciona" : ""}: el plan es proteger a ${dondo.n} y que haga el trabajo.`); }
@@ -286,10 +286,11 @@ function* propuestas(ev: Evaluacion, f: Formato, b: Base): Generator<Propuesta> 
   }
   // Cambiar a uno de los dos que menos aportan
   const rs = rivales(b), peso = (m: Miembro) => media(rs.map((_, j) => Math.min(100, m.pega[j]) - Math.min(100, m.recibe[j]) * 0.6)) + ev.rev.sinergias.filter((x) => x.a === m.p.n || x.b === m.p.n).length * 6 + m.z.mov.filter((x) => NO_QUITAR.slice(1).includes(x)).length * 8;
-  const flojos = [...ev.miembros].sort((p, q) => peso(p) - peso(q)).slice(0, 2);
+  // A quien le faltan movimientos primero hay que configurarlo.
+  const flojos = ev.miembros.filter((m) => m.z.mov.length === 4).sort((p, q) => peso(p) - peso(q)).slice(0, 2);
   for (const fl of flojos) {
     const i = ev.miembros.indexOf(fl), otros = eq.filter((_, k) => k !== i), hayMega = otros.some((z) => megaDe(z, b)), oo = otros.map((z) => z.obj);
-    const cand = b.pokemon.filter((p) => p.usado && !p.nfe && p.id !== "ditto" && !ev.miembros.some((m) => m.p.num === p.num)).map((p) => ({ p, v: otros.reduce((x, z) => x + Math.max(-4, combinar(armado(z, b), p, b).reduce((q, r) => q + r.v, 0)), 0) })).sort((p, q) => q.v - p.v).slice(0, 14);
+    const cand = b.pokemon.filter((p) => p.usado && !p.nfe && p.id !== "ditto" && !ev.miembros.some((m) => m.p.num === p.num)).map((p) => ({ p, v: otros.reduce((x, z) => x + Math.max(-4, combinar(armado(z, b), p, b, f === "dobles").reduce((q, r) => q + r.v, 0)), 0) })).sort((p, q) => q.v - p.v).slice(0, 14);
     for (const { p } of cand) yield { quien: b.pokemon.find((x) => x.id === fl.z.id)!.n, tipo: "pokemon", titulo: `Cambia a ${b.pokemon.find((x) => x.id === fl.z.id)!.n} por ${p.n}`, equipo: eq.map((z, k) => (k === i ? sugerir(p, f, oo, hayMega, b) : z)) };
   }
 }
@@ -332,7 +333,7 @@ export async function mejorar(ev: Evaluacion, f: Formato, b: Base, pausa: () => 
     if (Date.now() - t > 25) { await pausa(); if (!sigue()) return []; t = Date.now(); }
   }
   // Un cambio de Pokémon o de toda la configuración cuesta más: solo va delante si mejora bastante más.
-  const costo = (x: (typeof r)[number]) => x.gana * (x.q.tipo === "pokemon" ? 0.55 : x.q.tipo === "todo" ? 0.7 : 1);
+  const costo = (x: (typeof r)[number]) => x.gana * (x.q.tipo === "pokemon" ? 0.55 : x.q.tipo === "todo" ? (ev.miembros.some((m) => m.z.mov.length < 4 && x.q.quien === b.pokemon.find((p) => p.id === m.z.id)!.n) ? 3 : 0.7) : 1);
   r.sort((p, q) => costo(q) - costo(p));
   const elegidos: typeof r = [], vistos = new Map<string, number>();
   for (const x of r) {

@@ -128,7 +128,7 @@ export function revisarEquipo(eq: Pieza[], f: Formato, b: Base): Revision {
   const cobertura = TIPOS.filter((t) => ps.some((p) => p.m.some((m) => b.movimientos[m].c !== "X" && eficacia(b.movimientos[m].t, [t]) > 1)));
 
   const sinergias: (Revision["sinergias"][number] & { v: number })[] = [];
-  ps.forEach((p, i) => ps.slice(i + 1).forEach((q) => { for (const r of combinar(p, q, b)) if (r.v > 0 && r.porque) sinergias.push({ a: p.n, b: q.n, porque: r.porque, v: r.v }); }));
+  ps.forEach((p, i) => ps.slice(i + 1).forEach((q) => { for (const r of combinar(p, q, b, f === "dobles")) if (r.v > 0 && r.porque) sinergias.push({ a: p.n, b: q.n, porque: r.porque, v: r.v }); }));
   return { graves, avisos, sinergias: sinergias.sort((a, c) => c.v - a.v).slice(0, 10), tipos, cobertura };
 }
 

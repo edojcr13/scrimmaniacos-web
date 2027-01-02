@@ -13,6 +13,7 @@ import { ORIGINAL, getBase } from "@/lib/champions/servidor";
 import { LISTA_REDES, LISTA_REDES_EQUIPO, REDES, REDES_EQUIPO, limpiarConfig, redDeEquipo, type Config } from "@/lib/comunidad";
 import { consultarDiscord } from "@/lib/supabase/comunidad";
 import { BUCKET, CUADROS } from "@/lib/cuadros";
+import { BUCKET_CAPTURAS, BUCKET_TORNEOS } from "@/lib/torneos";
 import { JUEGOS, MAX_HEROES, esJuego } from "@/lib/labels";
 import { OTRO, unirNumero } from "@/lib/telefono";
 import type { Candidato, Juego } from "@/lib/types";
@@ -349,71 +350,64 @@ export async function eliminarEquipo(fd: FormData) {
 // Torneos
 // ---------------------------------------------------------------------
 
-export async function crearTorneo(fd: FormData) {
-  const { profile } = await requerirSesion("/torneos/nuevo");
-  if (!profile.is_admin) volver("/", "error", "Solo los administradores pueden crear torneos.");
+export type DatosTorneo = {
+  id?: string; name: string; game: string; mode: string; format: string; best_of: number; max_participants: number; starts_at: string;
+  swiss_rounds: number | null; groups: number | null; qualify: number | null; captains_manage: boolean; require_proof: boolean; confirm_minutes: number;
+  description: string; rules: string; banner_path: string | null; banner_poster: string | null; borrador: boolean;
+};
+
+/** Crea o edita un torneo. Con el sorteo hecho, la modalidad y los cupos quedan fijos. */
+export async function guardarTorneo(d: DatosTorneo): Promise<{ id?: string; error?: string }> {
+  const viewer = await getViewer();
+  if (!viewer) return { error: "Tu sesión se cerró. Vuelve a entrar." };
+  if (!viewer.profile.is_admin) return { error: "Solo la administración puede crear o editar torneos." };
   const supabase = await createClient();
-  const juego = texto(fd, "game");
-  if (!esJuego(juego)) volver("/torneos/nuevo", "error", "Elige un juego.");
+  const textos = {
+    name: d.name.trim(), description: d.description.trim() || null, rules: d.rules.trim() || null, starts_at: d.starts_at || null,
+    banner_path: d.banner_path, banner_poster: d.banner_poster, captains_manage: d.captains_manage, require_proof: d.require_proof, confirm_minutes: d.confirm_minutes,
+  };
+  if (textos.name.length < 3) return { error: "Escribe el nombre del torneo." };
+  const formato = {
+    format: d.format, best_of: d.best_of, max_participants: d.max_participants,
+    swiss_rounds: d.format === "suizo" ? d.swiss_rounds : null, groups: d.format === "grupos" ? d.groups : null, qualify: d.format === "grupos" ? d.qualify : null,
+  };
 
-  const { data, error } = await supabase
-    .from("tournaments")
-    .insert({
-      name: texto(fd, "name"),
-      game: juego,
-      mode: texto(fd, "mode") === "individual" ? "individual" : "equipos",
-      description: opcional(fd, "description"),
-      rules: opcional(fd, "rules"),
-      starts_at: opcional(fd, "starts_at"),
-      max_participants: entero(fd, "max_participants"),
-      best_of: entero(fd, "best_of"),
-      status: "inscripciones",
-    })
-    .select("id")
-    .single();
-
-  if (error) volver(`/torneos/nuevo?juego=${juego}`, "error", mensaje(error));
+  let id = d.id, antes: string[] = [];
+  if (id) {
+    const { data: actual } = await supabase.from("tournaments").select("status, banner_path, banner_poster").eq("id", id).maybeSingle();
+    if (!actual) return { error: "Torneo no encontrado." };
+    antes = [actual.banner_path, actual.banner_poster].filter(Boolean);
+    const abierto = actual.status === "inscripciones" || actual.status === "borrador";
+    const { error } = await supabase.from("tournaments").update({ ...textos, ...(abierto && formato) }).eq("id", id);
+    if (error) return { error: mensaje(error) };
+  } else {
+    if (!esJuego(d.game)) return { error: "Elige un juego." };
+    const { data, error } = await supabase
+      .from("tournaments")
+      .insert({ ...textos, ...formato, game: d.game, mode: d.mode === "individual" ? "individual" : "equipos", status: d.borrador ? "borrador" : "inscripciones" })
+      .select("id")
+      .single();
+    if (error) return { error: mensaje(error) };
+    id = data.id as string;
+  }
+  const sobran = antes.filter((a) => a !== d.banner_path && a !== d.banner_poster);
+  if (sobran.length) await supabase.storage.from(BUCKET_TORNEOS).remove(sobran);
   revalidatePath("/", "layout");
-  volver(`/torneos/${data.id}`, "ok", "Torneo creado con inscripciones abiertas.");
-}
-
-export async function editarTorneo(fd: FormData) {
-  const id = texto(fd, "tournament_id");
-  const ruta = `/torneos/${id}/editar`;
-  const { profile } = await requerirSesion(ruta);
-  if (!profile.is_admin) volver(`/torneos/${id}`, "error", "Solo la administración puede editar torneos.");
-  const supabase = await createClient();
-  const { data: actual } = await supabase.from("tournaments").select("status").eq("id", id).maybeSingle();
-  if (!actual) volver("/", "error", "Torneo no encontrado.");
-
-  // Con el bracket sorteado ya no se cambian los cupos ni el formato de las series.
-  const abierto = actual.status === "inscripciones" || actual.status === "borrador";
-  const { error } = await supabase
-    .from("tournaments")
-    .update({
-      name: texto(fd, "name"),
-      description: opcional(fd, "description"),
-      rules: opcional(fd, "rules"),
-      starts_at: opcional(fd, "starts_at"),
-      ...(abierto && { max_participants: entero(fd, "max_participants"), best_of: entero(fd, "best_of") }),
-    })
-    .eq("id", id);
-  if (error) volver(ruta, "error", mensaje(error));
-  revalidatePath("/", "layout");
-  volver(`/torneos/${id}`, "ok", "Torneo actualizado.");
+  return { id };
 }
 
 export async function inscribirse(fd: FormData) {
   const id = texto(fd, "tournament_id");
   await requerirSesion(`/torneos/${id}`);
   const supabase = await createClient();
-  const { error } = await supabase.rpc("register_tournament", {
+  const { data, error } = await supabase.rpc("register_tournament", {
     p_tournament: id,
     p_team: opcional(fd, "team_id"),
   });
   if (error) volver(`/torneos/${id}`, "error", mensaje(error));
-  revalidatePath(`/torneos/${id}`);
-  volver(`/torneos/${id}`, "ok", "¡Inscripción registrada!");
+  const { data: r } = await supabase.from("registrations").select("confirmed_at").eq("id", data as string).maybeSingle();
+  revalidatePath("/", "layout");
+  volver(`/torneos/${id}`, "ok", r?.confirmed_at ? "¡Inscripción formalizada!" : "Preinscripción registrada. Abajo ves qué falta para formalizarla.");
 }
 
 export async function retirarInscripcion(fd: FormData) {
@@ -427,14 +421,15 @@ export async function retirarInscripcion(fd: FormData) {
   volver(`/torneos/${id}`, "ok", "Inscripción retirada.");
 }
 
-export async function generarBracket(fd: FormData) {
-  const id = texto(fd, "tournament_id");
+/** Sorteo, ronda siguiente, llaves finales o deshacer el sorteo. */
+export async function moverTorneo(fd: FormData) {
+  const id = texto(fd, "tournament_id"), que = texto(fd, "que");
   await requerirSesion(`/torneos/${id}`);
   const supabase = await createClient();
-  const { error } = await supabase.rpc("generate_bracket", { p_tournament: id });
+  const { data, error } = await supabase.rpc(que === "sortear" ? "generate_bracket" : que === "deshacer" ? "reset_draw" : "next_stage", { p_tournament: id });
   if (error) volver(`/torneos/${id}`, "error", mensaje(error));
-  revalidatePath(`/torneos/${id}`);
-  volver(`/torneos/${id}`, "ok", "Sorteo realizado. ¡El bracket está listo!");
+  revalidatePath("/", "layout");
+  volver(`/torneos/${id}`, "ok", que === "sortear" ? "Sorteo publicado. Todos ya pueden ver los cruces." : que === "deshacer" ? "Se deshizo el sorteo y se reabrieron las inscripciones." : String(data));
 }
 
 export async function cambiarEstadoTorneo(fd: FormData) {
@@ -451,48 +446,76 @@ export async function eliminarTorneo(fd: FormData) {
   const id = texto(fd, "tournament_id");
   await requerirSesion(`/torneos/${id}`);
   const supabase = await createClient();
+  const [{ data: t }, { data: capturas }] = await Promise.all([
+    supabase.from("tournaments").select("banner_path, banner_poster").eq("id", id).maybeSingle(),
+    supabase.from("match_games").select("image, match:matches!inner(tournament_id)").eq("match.tournament_id", id).not("image", "is", null).limit(1000),
+  ]);
   const { error } = await supabase.from("tournaments").delete().eq("id", id);
   if (error) volver(`/torneos/${id}`, "error", mensaje(error));
+  const banner = [t?.banner_path, t?.banner_poster].filter(Boolean) as string[], fotos = ((capturas ?? []) as { image: string }[]).map((c) => c.image);
+  if (banner.length) await supabase.storage.from(BUCKET_TORNEOS).remove(banner);
+  if (fotos.length) await supabase.storage.from(BUCKET_CAPTURAS).remove(fotos);
   revalidatePath("/", "layout");
   volver(rutaJuego(fd, "torneos"), "ok", "Torneo eliminado.");
 }
 
-export async function reportarResultado(fd: FormData) {
-  const id = texto(fd, "tournament_id");
-  await requerirSesion(`/torneos/${id}`);
+// --- Una llave: la gestionan los capitanes o la administración ---
+
+export async function reportarRonda(llave: string, gana: "a" | "b", imagen: string | null): Promise<{ error?: string; estado?: string }> {
   const supabase = await createClient();
-  const { error } = await supabase.rpc("report_result", {
-    p_match: texto(fd, "match_id"),
-    p_score_a: entero(fd, "score_a"),
-    p_score_b: entero(fd, "score_b"),
-    p_evidence: opcional(fd, "evidence_url"),
-  });
-  if (error) volver(`/torneos/${id}`, "error", mensaje(error));
-  revalidatePath(`/torneos/${id}`);
-  volver(`/torneos/${id}`, "ok", "Resultado enviado.");
+  const { data, error } = await supabase.rpc("report_game", { p_match: llave, p_winner: gana, p_image: imagen });
+  if (error) return { error: mensaje(error) };
+  revalidatePath("/", "layout");
+  return { estado: data as string };
 }
 
-export async function responderResultado(fd: FormData) {
-  const id = texto(fd, "tournament_id");
-  await requerirSesion(`/torneos/${id}`);
+const ACCION_LLAVE: Record<string, { rpc: string; ok: string; extra?: Record<string, unknown> }> = {
+  quitar: { rpc: "undo_game", ok: "Se quitó la última ronda." },
+  confirmar: { rpc: "respond_result", ok: "Resultado confirmado.", extra: { p_accept: true } },
+  disputar: { rpc: "respond_result", ok: "Resultado en disputa. Ya avisamos a la administración.", extra: { p_accept: false } },
+  atender: { rpc: "resolve_help", ok: "Llamado cerrado." },
+  reabrir: { rpc: "reopen_match", ok: "Llave reabierta. Fija el marcador correcto." },
+};
+
+export async function accionLlave(fd: FormData) {
+  const id = texto(fd, "match_id"), ruta = `/llaves/${id}`, a = ACCION_LLAVE[texto(fd, "que")];
+  await requerirSesion(ruta);
+  if (!a) volver(ruta, "error", "No se pudo hacer eso.");
   const supabase = await createClient();
-  const aceptar = texto(fd, "accept") === "si";
-  const { error } = await supabase.rpc("respond_result", { p_match: texto(fd, "match_id"), p_accept: aceptar });
-  if (error) volver(`/torneos/${id}`, "error", mensaje(error));
-  revalidatePath(`/torneos/${id}`);
-  volver(`/torneos/${id}`, "ok", aceptar ? "Resultado confirmado." : "Resultado en disputa: un administrador lo revisará.");
+  const { data, error } = await supabase.rpc(a.rpc, { p_match: id, ...a.extra });
+  if (error) volver(ruta, "error", mensaje(error));
+  if (a.rpc === "undo_game" && typeof data === "string") await supabase.storage.from(BUCKET_CAPTURAS).remove([data]);
+  revalidatePath("/", "layout");
+  volver(ruta, "ok", a.ok);
+}
+
+/** Marcador directo de la administración. */
+export async function fijarResultado(fd: FormData) {
+  const id = texto(fd, "match_id"), ruta = `/llaves/${id}`;
+  await requerirSesion(ruta);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("report_result", { p_match: id, p_score_a: entero(fd, "score_a"), p_score_b: entero(fd, "score_b") });
+  if (error) volver(ruta, "error", mensaje(error));
+  revalidatePath("/", "layout");
+  volver(ruta, "ok", "Resultado fijado.");
+}
+
+export async function enviarMensaje(llave: string, cuerpo: string, ayuda = false): Promise<{ error?: string }> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("send_message", { p_match: llave, p_body: cuerpo, p_help: ayuda });
+  if (error) return { error: mensaje(error) };
+  if (ayuda) revalidatePath("/", "layout");
+  return {};
 }
 
 export async function programarPartida(fd: FormData) {
-  const id = texto(fd, "tournament_id");
-  await requerirSesion(`/torneos/${id}`);
+  const ruta = `/llaves/${texto(fd, "match_id")}`;
+  await requerirSesion(ruta);
   const supabase = await createClient();
-  const { error } = await supabase
-    .from("matches")
-    .update({ scheduled_at: opcional(fd, "scheduled_at") })
-    .eq("id", texto(fd, "match_id"));
-  if (error) volver(`/torneos/${id}`, "error", mensaje(error));
-  revalidatePath(`/torneos/${id}`);
+  const { data, error } = await supabase.from("matches").update({ scheduled_at: opcional(fd, "scheduled_at") }).eq("id", texto(fd, "match_id")).select("id");
+  if (error || !data?.length) volver(ruta, "error", error ? mensaje(error) : "Solo la administración puede programar la hora.");
+  revalidatePath("/", "layout");
+  volver(ruta, "ok", "Hora guardada.");
 }
 
 // ---------------------------------------------------------------------
@@ -516,7 +539,7 @@ export async function publicarScrim(fd: FormData) {
     notes: opcional(fd, "notes"),
   });
   if (error) {
-    volver(ruta, "error", error.code === "23514" ? "Debes publicar a nombre de un equipo del que seas capitán." : mensaje(error));
+    volver(ruta, "error", error.code === "23514" ? "Debes publicar a nombre de un equipo del que seas capitán o subcapitán." : mensaje(error));
   }
   revalidatePath("/", "layout");
   volver(ruta, "ok", "Scrim publicada. Te avisaremos aquí cuando alguien la acepte.");

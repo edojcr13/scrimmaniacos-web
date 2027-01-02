@@ -18,10 +18,11 @@ Todo funciona con servicios **gratuitos**:
 - **Práctica**: simulador de draft para HoK y MLBB (datos en `src/lib/practica`) y selección de equipo para Champions.
 - **Equipos**: el creador es el capitán, sube la imagen, selecciona subcapitán y hasta 6 jugadores registrados (cada uno confirma) y cambia puestos. El subcapitán también agrega y expulsa. Redes opcionales. Cada jugador puede estar en un solo equipo por juego.
 - **Torneos** (los crean los administradores):
-  - Modalidad por equipos (HoK y MLBB exigen al menos 5 integrantes) o individual (Champions).
-  - Eliminación simple en Bo1, Bo3, Bo5 o Bo7.
-  - **Sorteo aleatorio del bracket** con pases directos (byes) repartidos en el cuadro.
-- **Resultados**: un participante reporta (con un enlace a la captura, opcional) y el rival confirma o abre una disputa, que resuelve un admin. El ganador avanza solo de ronda.
+  - Por equipos (HoK y MLBB: preinscripción libre, se formaliza con 5 integrantes) o individual (Champions).
+  - Modalidades: eliminación simple, doble eliminación, todos contra todos, suizo, y grupos con llaves finales.
+  - Cada llave (`/llaves/[id]`) tiene chat, resultado y captura por ronda, confirmación con plazo y llamado a la administración.
+  - Llaves a BO1, BO3, BO5 o BO7, sorteo al azar y pases directos repartidos en el cuadro. Presentación con reglas y banner (imagen, GIF o video).
+  - Ranking por torneo, por juego y de toda la comunidad.
 - **Scrims**: publicar una búsqueda de rival, aceptarla, publicar el marcador o cancelarla. Las horas se muestran en la zona horaria de cada visitante.
 - **Ranking por juego**: 3 puntos por serie ganada en torneos y 10 por título.
 - **Panel de admin** con las disputas abiertas. En `/admin/staff` el dueño da o quita permisos y se ve el registro de cambios.

@@ -38,15 +38,20 @@ export default async function ScrimsPage({ params }: { params: Promise<{ juego: 
   const esAdmin = !!viewer?.profile.is_admin;
   const ahora = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
 
-  const [{ data: abiertas }, { data: resultados }, { data: mias }, { data: equipos }] = await Promise.all([
+  // Capitán o subcapitán: los dos gestionan las scrims del equipo.
+  const { data: dirijo } = yo
+    ? await supabase.from("team_members").select("team:teams(id, name, tag)").eq("user_id", yo).eq("game", juego).in("role", ["capitan", "subcapitan"])
+    : { data: [] };
+  const misEquipos = ((dirijo ?? []) as unknown as { team: Pick<Team, "id" | "name" | "tag"> }[]).map((m) => m.team);
+  const mio = [`host_user_id.eq.${yo}`, `rival_user_id.eq.${yo}`, ...misEquipos.flatMap((e) => [`host_team_id.eq.${e.id}`, `rival_team_id.eq.${e.id}`])].join(",");
+
+  const [{ data: abiertas }, { data: resultados }, { data: mias }] = await Promise.all([
     supabase.from("scrims").select(SELECT).eq("game", juego).eq("status", "abierta").gte("scheduled_at", ahora).order("scheduled_at"),
     supabase.from("scrims").select(SELECT).eq("game", juego).eq("status", "finalizada").order("scheduled_at", { ascending: false }).limit(10),
     yo
-      ? supabase.from("scrims").select(SELECT).eq("game", juego).eq("status", "aceptada").or(`host_user_id.eq.${yo},rival_user_id.eq.${yo}`).order("scheduled_at")
+      ? supabase.from("scrims").select(SELECT).eq("game", juego).eq("status", "aceptada").or(mio).order("scheduled_at")
       : Promise.resolve({ data: [] }),
-    yo ? supabase.from("teams").select("id, name, tag").eq("captain_id", yo).eq("game", juego) : Promise.resolve({ data: [] }),
   ]);
-  const misEquipos = (equipos ?? []) as Pick<Team, "id" | "name" | "tag">[];
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
@@ -88,7 +93,7 @@ export default async function ScrimsPage({ params }: { params: Promise<{ juego: 
           {(abiertas as ScrimFull[] | null)?.length ? (
             <ul className="space-y-3">
               {(abiertas as ScrimFull[]).map((s) => {
-                const propia = s.host_user_id === yo;
+                const propia = s.host_user_id === yo || misEquipos.some((e) => e.id === s.host_team_id);
                 const opciones = misEquipos.filter((e) => e.id !== s.host_team_id);
                 return (
                   <li key={s.id} className="card flex flex-wrap items-center gap-3 p-4 text-sm">
@@ -113,7 +118,7 @@ export default async function ScrimsPage({ params }: { params: Promise<{ juego: 
                           <SubmitButton className="btn-primario px-3 py-1.5 text-xs">Aceptar</SubmitButton>
                         </form>
                       ) : (
-                        <span className="text-xs text-suave">Solo capitanes pueden aceptar</span>
+                        <span className="text-xs text-suave">Solo el capitán o el subcapitán pueden aceptar</span>
                       )
                     ) : (
                       <form action={aceptarScrim}>
@@ -154,7 +159,7 @@ export default async function ScrimsPage({ params }: { params: Promise<{ juego: 
           <h2 className="mb-4 font-semibold">Publicar scrim</h2>
           {viewer && porEquipos && !misEquipos.length ? (
             <div className="space-y-4 text-sm text-suave">
-              <p>Para publicar una scrim de {corto} necesitas ser capitán de un equipo.</p>
+              <p>Para publicar una scrim de {corto} necesitas ser capitán o subcapitán de un equipo.</p>
               <Link href={`/equipos/nuevo?juego=${juego}`} className="btn-primario w-full">Crear equipo</Link>
             </div>
           ) : viewer ? (

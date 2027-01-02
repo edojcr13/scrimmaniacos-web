@@ -7,7 +7,7 @@ export type FilaRanking = Puntaje & {
   equipo?: { tag: string; logo_url: string | null }; avatar?: string | null;
 };
 
-/** Tabla de un solo torneo, con las mismas reglas del ranking general. Los pases directos no suman. */
+/** Tabla de un solo torneo, solo con inscripciones formalizadas y con las mismas reglas del ranking general. Los pases directos no suman. */
 export function tablaTorneo(partidas: Match[], inscritos: Registration[], campeon: string | null): FilaRanking[] {
   const t = new Map(inscritos.map((r) => [r.id, { wins: 0, losses: 0, dif: 0 }]));
   for (const m of partidas) {

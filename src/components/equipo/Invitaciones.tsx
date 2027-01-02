@@ -28,7 +28,7 @@ export default async function Invitaciones({ userId, juego }: { userId: string; 
         {lista.map(({ role, team }) => (
           <li key={team.id} className="flex flex-wrap items-center gap-3 py-3">
             <Logo equipo={team} size={44} />
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 basis-48">
               <Link href={`/equipos/${team.id}`} className="font-semibold wrap-anywhere hover:text-acento">[{team.tag}] {team.name}</Link>
               <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-suave"><GameBadge game={team.game} /> {role === "subcapitan" ? "Como subcapitán" : "Como jugador"}{team.capitan && `, capitán ${team.capitan.display_name}`}</p>
             </div>

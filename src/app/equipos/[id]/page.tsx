@@ -65,7 +65,7 @@ export default async function EquipoPage({ params }: { params: Promise<{ id: str
           <h1 className="titulo wrap-anywhere">{e.name}</h1>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-suave"><GameBadge game={e.game} /> [{e.tag}] · {miembros.length === 1 ? "1 integrante" : `${miembros.length} integrantes`}</p>
           {ranking && (
-            <p className="mt-1 text-sm text-suave">{ranking.wins}V · {ranking.losses}D · {ranking.titles} títulos · <span className="text-acento">{ranking.points} pts</span></p>
+            <p className="mt-1 text-sm text-suave">{ranking.wins}V · {ranking.losses}D · {ranking.titles === 1 ? "1 título" : `${ranking.titles} títulos`} · <span className="text-acento">{ranking.points} pts</span></p>
           )}
           {redes.length > 0 && (
             <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">

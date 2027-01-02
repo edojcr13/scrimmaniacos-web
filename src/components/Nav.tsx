@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { getViewer } from "@/lib/supabase/server";
+import { createClient, getViewer } from "@/lib/supabase/server";
 import { getCuadros } from "@/lib/supabase/cuadros";
 import { cerrarSesion } from "@/app/acciones";
 import { JUEGOS, LISTA_JUEGOS } from "@/lib/labels";
@@ -12,6 +12,11 @@ import EnlaceActivo from "./EnlaceActivo";
 
 export default async function Nav() {
   const [viewer, cuadros] = await Promise.all([getViewer(), getCuadros()]);
+
+  // Equipos que esperan la confirmación de esta persona.
+  const { count: invitaciones } = viewer
+    ? await (await createClient()).from("team_invites").select("team_id", { count: "exact", head: true }).eq("user_id", viewer.user.id)
+    : { count: 0 };
 
   return (
     <header className="sticky top-0 z-20 border-b border-borde bg-fondo/95 backdrop-blur">
@@ -30,6 +35,7 @@ export default async function Nav() {
               <EnlaceActivo href={`/${j}`} className="hover:text-texto aria-[current=page]:text-acento">{JUEGOS[j].corto}</EnlaceActivo>
             </span>
           ))}
+          <EnlaceActivo href="/ranking" className="hover:text-texto aria-[current=page]:text-acento">Ranking</EnlaceActivo>
           <Suspense><EnlaceEnVivo /></Suspense>
           {viewer?.profile.is_admin && <EnlaceActivo href="/admin" className="hover:text-texto aria-[current=page]:text-acento">Admin</EnlaceActivo>}
           {viewer?.profile.is_designer && !viewer.profile.is_admin && <EnlaceActivo href="/admin/apariencia" className="hover:text-texto aria-[current=page]:text-acento">Apariencia</EnlaceActivo>}
@@ -37,6 +43,9 @@ export default async function Nav() {
         <div className="ml-auto flex items-center gap-3">
           {viewer ? (
             <>
+              {!!invitaciones && (
+                <Link href="/perfil#invitaciones" className="rounded-full bg-acento px-3 py-1 text-xs font-bold text-black hover:opacity-90">{invitaciones === 1 ? "1 invitación" : `${invitaciones} invitaciones`}</Link>
+              )}
               <Link href="/perfil" className="flex items-center gap-2 text-sm hover:text-acento">
                 <Avatar src={viewer.profile.avatar_url} nombre={viewer.profile.display_name} size={28} />
                 <span className="hidden sm:inline">{viewer.profile.display_name}</span>

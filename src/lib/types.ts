@@ -43,9 +43,14 @@ export type Team = {
   logo_url: string | null;
   description: string | null;
   captain_id: string;
-  invite_code: string;
+  redes: Record<string, string>;
   created_at: string;
 };
+
+export type Puesto = "capitan" | "subcapitan" | "titular" | "suplente";
+
+/** Resultado de buscar a alguien para el equipo. `ocupado`: ya tiene equipo en ese juego. */
+export type Candidato = { id: string; nombre: string; usuario: string | null; avatar: string | null; pais: string | null; ocupado: boolean };
 
 export type Tournament = {
   id: string;

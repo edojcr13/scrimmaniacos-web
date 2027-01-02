@@ -6,6 +6,15 @@ export const REDES = {
   facebook: { nombre: "Facebook", que: "Grupo de la comunidad", sitios: ["facebook.com", "fb.com"] },
   youtube: { nombre: "YouTube", que: "Videos y repeticiones", sitios: ["youtube.com", "youtu.be"] },
 } as const;
+/** Las que puede mostrar un equipo en su página. */
+export const REDES_EQUIPO = {
+  ...REDES,
+  twitch: { nombre: "Twitch", que: "", sitios: ["twitch.tv"] },
+  discord: { nombre: "Discord", que: "", sitios: ["discord.gg", "discord.com"] },
+  x: { nombre: "X", que: "", sitios: ["x.com", "twitter.com"] },
+} as const;
+export type RedEquipo = keyof typeof REDES_EQUIPO;
+export const LISTA_REDES_EQUIPO = Object.keys(REDES_EQUIPO) as RedEquipo[];
 export type Red = keyof typeof REDES;
 export const LISTA_REDES = Object.keys(REDES) as Red[];
 export type Config = { redes: Partial<Record<Red, string>>; discord: { codigo: string } | null; twitch: { canales: Canal[] }; bot: { nombre: string; saludo: string; activo: boolean; propias: { p: string; r: string }[] } };
@@ -22,14 +31,26 @@ export const codigoDiscord = (v: string) => /^(?:(?:https?:\/\/)?(?:www\.)?(?:di
 /** Nombre de un canal de Twitch, venga como enlace o suelto. */
 export const canalTwitch = (v: string) => /^(?:(?:https?:\/\/)?(?:(?:www|m)\.)?twitch\.tv\/|@)?([A-Za-z0-9_]{3,25})\/?(?:\?.*)?$/.exec(v.trim())?.[1].toLowerCase() ?? null;
 /** Enlace seguro a una red, solo si lleva a su propio sitio. */
-export function urlRed(red: Red, v: string) {
+export function urlRed(red: RedEquipo, v: string) {
   try {
     const u = new URL(/^https?:\/\//i.test(v.trim()) ? v.trim() : `https://${v.trim()}`), h = u.hostname.toLowerCase();
-    if (!REDES[red].sitios.some((s) => h === s || h.endsWith(`.${s}`)) || u.pathname.length < 2 || u.username || u.port) return null;
+    if (!REDES_EQUIPO[red].sitios.some((s) => h === s || h.endsWith(`.${s}`)) || u.pathname.length < 2 || u.username || u.port) return null;
     return `https://${h}${u.pathname}${red === "facebook" && u.pathname === "/profile.php" ? u.search : ""}`.slice(0, 200);
   } catch {
     return null;
   }
+}
+/** Acepta el enlace o solo el usuario («@miequipo»). */
+export function redDeEquipo(red: RedEquipo, v: string) {
+  const s = v.trim(), sitio = REDES_EQUIPO[red].sitios[0];
+  if (!s) return null;
+  const suelto = /^@?[\w.-]{2,60}$/.test(s) && !REDES_EQUIPO[red].sitios.some((x) => s.toLowerCase().endsWith(x));
+  return urlRed(red, suelto ? `https://${sitio}/${red === "tiktok" || red === "youtube" ? "@" : ""}${s.replace(/^@/, "")}` : s);
+}
+/** Redes guardadas de un equipo, revisadas otra vez antes de enlazarlas. */
+export function redesDeEquipo(v: unknown) {
+  const x = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+  return LISTA_REDES_EQUIPO.flatMap((r) => { const u = typeof x[r] === "string" ? urlRed(r, x[r]) : null; return u ? [{ red: r, url: u }] : []; });
 }
 export const urlDiscord = (codigo: string) => `https://discord.gg/${codigo}`;
 

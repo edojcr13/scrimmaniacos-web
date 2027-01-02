@@ -1,4 +1,4 @@
-import type { Juego, Tournament } from "./types";
+import type { Juego, Puesto, Tournament } from "./types";
 
 type InfoJuego = {
   nombre: string;
@@ -58,6 +58,11 @@ export const JUEGOS: Record<Juego, InfoJuego> = {
 };
 
 export const LISTA_JUEGOS = Object.keys(JUEGOS) as Juego[];
+
+export const PUESTOS: Record<Puesto, string> = { capitan: "Capitán", subcapitan: "Subcapitán", titular: "Titular", suplente: "Suplente" };
+/** Jugadores de un equipo además del capitán y el subcapitán. */
+export const MAX_JUGADORES = 6;
+export const MAX_EQUIPO = MAX_JUGADORES + 2;
 
 /** Héroes o Pokémon que caben en una ficha. */
 export const MAX_HEROES = 5;

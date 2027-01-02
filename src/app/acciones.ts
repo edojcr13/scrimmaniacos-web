@@ -3,19 +3,19 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient, getViewer } from "@/lib/supabase/server";
-import { BUCKET_AVATAR } from "@/lib/avatar";
+import { BUCKET_AVATAR, BUCKET_ESCUDO } from "@/lib/avatar";
 import { BUCKET_PERSONAJES, clave, limpiarHeroe, limpiarPokemon, nombresDeFabrica, type Cruces } from "@/lib/catalogo";
 import { Espera, cruceRone, heroesRone } from "@/lib/rone";
 import { getCruces, getFilasPersonajes } from "@/lib/supabase/personajes";
 import { CLASES_DATO, limpiarEdicion, type Clase } from "@/lib/champions/ediciones";
 import { limpiarEquipo, type Equipo } from "@/lib/champions/equipo";
 import { ORIGINAL, getBase } from "@/lib/champions/servidor";
-import { LISTA_REDES, REDES, limpiarConfig, type Config } from "@/lib/comunidad";
+import { LISTA_REDES, LISTA_REDES_EQUIPO, REDES, REDES_EQUIPO, limpiarConfig, redDeEquipo, type Config } from "@/lib/comunidad";
 import { consultarDiscord } from "@/lib/supabase/comunidad";
 import { BUCKET, CUADROS } from "@/lib/cuadros";
 import { JUEGOS, MAX_HEROES, esJuego } from "@/lib/labels";
 import { OTRO, unirNumero } from "@/lib/telefono";
-import type { Juego } from "@/lib/types";
+import type { Candidato, Juego } from "@/lib/types";
 
 // ---------------------------------------------------------------------
 // Utilidades
@@ -174,28 +174,109 @@ export async function eliminarFicha(fd: FormData) {
 // Equipos
 // ---------------------------------------------------------------------
 
-export async function crearEquipo(fd: FormData) {
-  const { user } = await requerirSesion("/equipos/nuevo");
+/** Busca a alguien registrado por su nombre, su nick o su correo completo. */
+export async function buscarJugadores(juego: string, q: string): Promise<Candidato[]> {
+  if (!esJuego(juego) || typeof q !== "string" || q.trim().length < 2) return [];
   const supabase = await createClient();
-  const juego = texto(fd, "game");
-  if (!esJuego(juego)) volver("/equipos/nuevo", "error", "Elige un juego.");
+  const { data } = await supabase.rpc("search_players", { p_game: juego, p_q: q.slice(0, 120) });
+  return (data ?? []) as Candidato[];
+}
 
-  const { data, error } = await supabase
-    .from("teams")
-    .insert({
-      name: texto(fd, "name"),
-      tag: texto(fd, "tag").toUpperCase(),
-      game: juego,
-      logo_url: opcional(fd, "logo_url"),
-      description: opcional(fd, "description"),
-      captain_id: user.id,
-    })
-    .select("id")
-    .single();
+type NuevoEquipo = { game: string; name: string; tag: string; description: string; logo: string; redes: Record<string, string>; sub: string | null; jugadores: string[] };
 
-  if (error) volver(`/equipos/nuevo?juego=${juego}`, "error", mensaje(error));
+/** Valida las redes que escribió el equipo; devuelve el error de la primera que no sirva. */
+function leerRedes(x: Record<string, string>): { redes: Record<string, string> } | { error: string } {
+  const redes: Record<string, string> = {};
+  for (const r of LISTA_REDES_EQUIPO) {
+    const v = typeof x?.[r] === "string" ? x[r].trim() : "";
+    if (!v) continue;
+    const u = redDeEquipo(r, v);
+    if (!u) return { error: `Revisa el enlace de ${REDES_EQUIPO[r].nombre}.` };
+    redes[r] = u;
+  }
+  return { redes };
+}
+
+export async function crearEquipo(d: NuevoEquipo): Promise<{ id?: string; error?: string }> {
+  const viewer = await getViewer();
+  if (!viewer) return { error: "Tu sesión se cerró. Vuelve a entrar." };
+  if (!esJuego(d.game)) return { error: "Elige un juego." };
+  const r = leerRedes(d.redes);
+  if ("error" in r) return r;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("create_team", {
+    p_name: d.name, p_tag: d.tag, p_game: d.game, p_description: d.description, p_logo: d.logo, p_redes: r.redes, p_sub: d.sub, p_players: d.jugadores,
+  });
+  if (error) return { error: mensaje(error) };
+  await borrarEscudos(viewer.user.id);
   revalidatePath("/", "layout");
-  volver(`/equipos/${data.id}`, "ok", "Equipo creado. Comparte el código de invitación con tus compañeros.");
+  return { id: data as string };
+}
+
+/** Borra los escudos que el capitán subió y ya no usa ninguno de sus equipos. */
+async function borrarEscudos(userId: string) {
+  const supabase = await createClient();
+  const archivos = supabase.storage.from(BUCKET_ESCUDO);
+  const [{ data }, { data: equipos, error }] = await Promise.all([archivos.list(userId), supabase.from("teams").select("logo_url").eq("captain_id", userId)]);
+  if (error) return;
+  const usados = new Set(((equipos ?? []) as { logo_url: string | null }[]).map((e) => e.logo_url));
+  const sobran = ((data ?? []) as { name: string }[]).map((a) => `${userId}/${a.name}`).filter((a) => !usados.has(a));
+  if (sobran.length) await archivos.remove(sobran);
+}
+
+export async function guardarEscudo(equipo: string, ruta: string): Promise<{ error?: string }> {
+  const viewer = await getViewer();
+  if (!viewer) return { error: "Tu sesión se cerró. Vuelve a entrar." };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("teams").update({ logo_url: ruta }).eq("id", equipo).select("id");
+  if (error) return { error: mensaje(error) };
+  if (!data?.length) return { error: "Solo el capitán puede cambiar la imagen." };
+  await borrarEscudos(viewer.user.id);
+  revalidatePath("/", "layout");
+  return {};
+}
+
+/** El staff retira una imagen inapropiada. */
+export async function quitarEscudoDe(fd: FormData) {
+  const id = texto(fd, "team_id");
+  await requerirSesion(`/equipos/${id}`);
+  const supabase = await createClient();
+  const { data: equipo } = await supabase.from("teams").select("logo_url").eq("id", id).maybeSingle();
+  const { error } = await supabase.rpc("clear_team_logo", { p_team: id });
+  if (error) volver(`/equipos/${id}`, "error", mensaje(error));
+  if (equipo?.logo_url) await supabase.storage.from(BUCKET_ESCUDO).remove([equipo.logo_url]);
+  revalidatePath("/", "layout");
+  volver(`/equipos/${id}`, "ok", "Se quitó la imagen.");
+}
+
+export async function invitarJugador(equipo: string, jugador: string, puesto: "subcapitan" | "titular"): Promise<{ error?: string }> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("invite_player", { p_team: equipo, p_user: jugador, p_role: puesto });
+  if (error) return { error: mensaje(error) };
+  revalidatePath("/", "layout");
+  return {};
+}
+
+/** La cancela quien dirige el equipo o la rechaza el jugador. */
+export async function quitarInvitacion(fd: FormData) {
+  const id = texto(fd, "team_id"), jugador = texto(fd, "user_id");
+  const { user } = await requerirSesion(`/equipos/${id}`);
+  const ruta = jugador === user.id ? "/perfil" : `/equipos/${id}`;
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("cancel_invite", { p_team: id, p_user: jugador });
+  if (error) volver(ruta, "error", mensaje(error));
+  revalidatePath("/", "layout");
+  volver(ruta, "ok", jugador === user.id ? "Rechazaste la invitación." : "Se retiró la invitación.");
+}
+
+export async function confirmarEquipo(fd: FormData) {
+  const id = texto(fd, "team_id");
+  await requerirSesion(`/equipos/${id}`);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("accept_invite", { p_team: id });
+  if (error) volver(`/equipos/${id}`, "error", mensaje(error));
+  revalidatePath("/", "layout");
+  volver(`/equipos/${id}`, "ok", "¡Listo! Ya eres parte del equipo.");
 }
 
 export async function unirseEquipo(fd: FormData) {
@@ -211,13 +292,15 @@ export async function editarEquipo(fd: FormData) {
   const id = texto(fd, "team_id");
   await requerirSesion(`/equipos/${id}`);
   const supabase = await createClient();
+  const r = leerRedes(Object.fromEntries(LISTA_REDES_EQUIPO.map((x) => [x, texto(fd, `red_${x}`)])));
+  if ("error" in r) volver(`/equipos/${id}`, "error", r.error);
   const { error } = await supabase
     .from("teams")
     .update({
       name: texto(fd, "name"),
       tag: texto(fd, "tag").toUpperCase(),
-      logo_url: opcional(fd, "logo_url"),
       description: opcional(fd, "description"),
+      redes: r.redes,
     })
     .eq("id", id);
   if (error) volver(`/equipos/${id}`, "error", mensaje(error));
@@ -229,11 +312,7 @@ export async function cambiarRolMiembro(fd: FormData) {
   const id = texto(fd, "team_id");
   await requerirSesion(`/equipos/${id}`);
   const supabase = await createClient();
-  const { error } = await supabase
-    .from("team_members")
-    .update({ role: texto(fd, "role") })
-    .eq("team_id", id)
-    .eq("user_id", texto(fd, "user_id"));
+  const { error } = await supabase.rpc("set_team_role", { p_team: id, p_user: texto(fd, "user_id"), p_role: texto(fd, "role") });
   if (error) volver(`/equipos/${id}`, "error", mensaje(error));
   revalidatePath(`/equipos/${id}`);
 }
@@ -251,16 +330,17 @@ export async function quitarMiembro(fd: FormData) {
     .select("user_id");
   if (error) volver(`/equipos/${id}`, "error", mensaje(error));
   if (!data?.length) volver(`/equipos/${id}`, "error", "No se pudo quitar a ese integrante.");
-  revalidatePath(`/equipos/${id}`);
+  revalidatePath("/", "layout");
   volver(`/equipos/${id}`, "ok", objetivo === user.id ? "Saliste del equipo." : "Integrante removido.");
 }
 
 export async function eliminarEquipo(fd: FormData) {
   const id = texto(fd, "team_id");
-  await requerirSesion(`/equipos/${id}`);
+  const { user } = await requerirSesion(`/equipos/${id}`);
   const supabase = await createClient();
   const { error } = await supabase.from("teams").delete().eq("id", id);
   if (error) volver(`/equipos/${id}`, "error", mensaje(error));
+  await borrarEscudos(user.id);
   revalidatePath("/", "layout");
   volver(rutaJuego(fd, "equipos"), "ok", "Equipo eliminado.");
 }

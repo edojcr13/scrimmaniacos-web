@@ -6,6 +6,7 @@ import { actualizarPerfil } from "@/app/acciones";
 import SubmitButton from "@/components/SubmitButton";
 import { JUEGOS, LISTA_JUEGOS, PAISES } from "@/lib/labels";
 import type { Juego, PlayerContact } from "@/lib/types";
+import Invitaciones from "@/components/equipo/Invitaciones";
 import EditorFoto from "./EditorFoto";
 
 export const metadata: Metadata = { title: "Mi perfil" };
@@ -28,6 +29,8 @@ export default async function PerfilPage() {
         <h1 className="titulo">Mi perfil</h1>
         <Link href={`/jugadores/${p.id}`} className="text-sm text-acento hover:underline">Ver mi perfil público</Link>
       </EditorFoto>
+
+      <Invitaciones userId={viewer.user.id} />
 
       <section className="mb-8">
         <h2 className="font-semibold">Mis juegos</h2>

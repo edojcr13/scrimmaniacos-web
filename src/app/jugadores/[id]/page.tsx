@@ -10,8 +10,8 @@ import LocalTime from "@/components/LocalTime";
 import GameBadge from "@/components/GameBadge";
 import { buscador, personajesDe } from "@/lib/catalogo";
 import { getFilasPersonajes } from "@/lib/supabase/personajes";
-import { JUEGOS, esJuego } from "@/lib/labels";
-import type { Juego, PlayerContact, PlayerGame, PlayerHero, Profile, Team } from "@/lib/types";
+import { JUEGOS, PUESTOS, esJuego } from "@/lib/labels";
+import type { Juego, PlayerContact, PlayerGame, PlayerHero, Profile, Puesto, Team } from "@/lib/types";
 
 type Fila = { game: Juego; wins: number; losses: number; titles: number; points: number };
 
@@ -29,7 +29,7 @@ export default async function JugadorPage({ params }: { params: Promise<{ id: st
     getViewer(),
     getFilasPersonajes(),
   ]);
-  const equipos = (membresias ?? []) as unknown as { role: string; team: Pick<Team, "id" | "name" | "tag" | "game"> }[];
+  const equipos = (membresias ?? []) as unknown as { role: Puesto; team: Pick<Team, "id" | "name" | "tag" | "game"> }[];
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -80,7 +80,7 @@ export default async function JugadorPage({ params }: { params: Promise<{ id: st
               <li key={m.team.id} className="flex items-center gap-2 text-sm">
                 <GameBadge game={m.team.game} />
                 <Link href={`/equipos/${m.team.id}`} className="font-semibold hover:text-acento">[{m.team.tag}] {m.team.name}</Link>
-                <span className="text-suave capitalize">· {m.role}</span>
+                <span className="text-suave">· {PUESTOS[m.role]}</span>
               </li>
             ))}
           </ul>

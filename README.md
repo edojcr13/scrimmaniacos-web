@@ -16,7 +16,7 @@ Todo funciona con servicios **gratuitos**:
 - **Perfiles**: nick, usuario, país, biografía y los juegos que practica, con su línea y su ID en cada uno.
 - **Fichas de jugador**: una por juego, con línea, partidas, % de victorias, hasta 5 personajes, clan y si busca equipo. Se filtran en `/[juego]/jugadores`. El contacto solo lo ven usuarios con sesión.
 - **Práctica**: simulador de draft para HoK y MLBB (datos en `src/lib/practica`) y selección de equipo para Champions.
-- **Equipos**: el creador es el capitán, invita con un código o enlace, cambia titulares y suplentes y expulsa integrantes. Cada jugador puede estar en un solo equipo por juego.
+- **Equipos**: el creador es el capitán, sube la imagen, selecciona subcapitán y hasta 6 jugadores registrados (cada uno confirma) y cambia puestos. El subcapitán también agrega y expulsa. Redes opcionales. Cada jugador puede estar en un solo equipo por juego.
 - **Torneos** (los crean los administradores):
   - Modalidad por equipos (HoK y MLBB exigen al menos 5 integrantes) o individual (Champions).
   - Eliminación simple en Bo1, Bo3, Bo5 o Bo7.

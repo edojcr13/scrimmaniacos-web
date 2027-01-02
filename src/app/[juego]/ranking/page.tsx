@@ -2,57 +2,46 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import Avatar from "@/components/Avatar";
-import Logo from "@/components/TeamLogo";
+import TablaRanking from "@/components/TablaRanking";
 import Vacio from "@/components/Vacio";
-import { JUEGOS, esJuego } from "@/lib/labels";
-import type { Profile, Team } from "@/lib/types";
+import { inscripcionesDe } from "@/lib/datos";
+import { ESTADO_TORNEO, JUEGOS, esJuego } from "@/lib/labels";
+import { PUNTOS, tablaTorneo } from "@/lib/ranking";
+import { getRanking } from "@/lib/supabase/ranking";
+import type { Match, Tournament } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Ranking" };
 
-type Fila = { team_id: string | null; player_id: string | null; wins: number; losses: number; titles: number; points: number };
-
-export default async function RankingPage({ params }: { params: Promise<{ juego: string }> }) {
-  const { juego } = await params;
+export default async function RankingPage({ params, searchParams }: { params: Promise<{ juego: string }>; searchParams: Promise<{ torneo?: string }> }) {
+  const [{ juego }, { torneo }] = await Promise.all([params, searchParams]);
   if (!esJuego(juego)) notFound();
   const supabase = await createClient();
-  const { data } = await supabase.from("ranking").select("*").eq("game", juego).order("points", { ascending: false }).order("wins", { ascending: false }).limit(100);
-  const filas = (data ?? []) as Fila[];
+  const { data } = await supabase.from("tournaments").select("id, name, status, champion_id").eq("game", juego).in("status", ["en_curso", "finalizado"]).order("created_at", { ascending: false }).limit(50);
+  const torneos = (data ?? []) as Pick<Tournament, "id" | "name" | "status" | "champion_id">[];
+  const t = torneos.find((x) => x.id === torneo);
 
-  const teamIds = filas.flatMap((f) => (f.team_id ? [f.team_id] : []));
-  const playerIds = filas.flatMap((f) => (f.player_id ? [f.player_id] : []));
-  const [{ data: equipos }, { data: jugadores }] = await Promise.all([
-    teamIds.length ? supabase.from("teams").select("id, name, tag, logo_url").in("id", teamIds) : Promise.resolve({ data: [] }),
-    playerIds.length ? supabase.from("profiles").select("id, display_name, avatar_url").in("id", playerIds) : Promise.resolve({ data: [] }),
-  ]);
-  const eq = new Map(((equipos ?? []) as Pick<Team, "id" | "name" | "tag" | "logo_url">[]).map((e) => [e.id, e]));
-  const ju = new Map(((jugadores ?? []) as Pick<Profile, "id" | "display_name" | "avatar_url">[]).map((p) => [p.id, p]));
+  const filas = t
+    ? await Promise.all([supabase.from("matches").select("*").eq("tournament_id", t.id), inscripcionesDe(supabase, t.id)]).then(([m, i]) => tablaTorneo((m.data ?? []) as Match[], i, t.champion_id))
+    : await getRanking({ juego });
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="titulo mb-2">Ranking</h1>
-      <p className="mb-6 text-sm text-suave">3 puntos por cada serie ganada en torneos oficiales y 10 por cada título. Los pases directos no suman.</p>
-      {filas.length ? (
-        <ol className="card divide-y divide-borde">
-          {filas.map((f, i) => {
-            const e = f.team_id ? eq.get(f.team_id) : undefined;
-            const p = f.player_id ? ju.get(f.player_id) : undefined;
-            return (
-              <li key={f.team_id ?? f.player_id} className="flex items-center gap-4 px-4 py-3 text-sm">
-                <span className={`w-6 text-right font-rotulo text-xl font-bold ${i < 3 ? "text-acento" : "text-suave"}`}>{i + 1}</span>
-                {e ? <Logo equipo={e} size={32} /> : <Avatar src={p?.avatar_url ?? null} nombre={p?.display_name ?? "?"} size={32} />}
-                <Link href={e ? `/equipos/${e.id}` : `/jugadores/${p?.id}`} className="min-w-0 flex-1 truncate font-semibold hover:text-acento">
-                  {e ? `[${e.tag}] ${e.name}` : p?.display_name ?? "Jugador"}
-                </Link>
-                <span className="hidden text-suave sm:inline">{f.wins}V · {f.losses}D{f.titles > 0 && ` · 🏆${f.titles}`}</span>
-                <span className="w-16 text-right font-semibold tabular-nums">{f.points} pts</span>
-              </li>
-            );
-          })}
-        </ol>
-      ) : (
-        <Vacio>El ranking de {JUEGOS[juego].nombre} se llenará con los resultados del primer torneo.</Vacio>
+      <h1 className="titulo mb-2">{t ? `Ranking de ${t.name}` : `Ranking de ${JUEGOS[juego].corto}`}</h1>
+      <p className="mb-6 text-sm text-suave">{PUNTOS.victoria} puntos por cada serie ganada en torneos oficiales y {PUNTOS.titulo} por cada título. Los pases directos no suman. <Link href="/ranking" className="text-acento hover:underline">Ver el ranking de toda la comunidad</Link></p>
+      {torneos.length > 0 && (
+        <form className="mb-6 flex flex-wrap items-end gap-3">
+          <div className="min-w-0 flex-1 basis-56">
+            <label className="label" htmlFor="torneo">Mostrar</label>
+            <select id="torneo" name="torneo" className="input" defaultValue={t?.id ?? ""} key={t?.id ?? ""}>
+              <option value="">Todos los torneos de {JUEGOS[juego].corto}</option>
+              {torneos.map((x) => <option key={x.id} value={x.id}>{x.name} ({ESTADO_TORNEO[x.status].toLowerCase()})</option>)}
+            </select>
+          </div>
+          <button className="btn-secundario">Ver</button>
+          {t && <Link href={`/torneos/${t.id}`} className="py-2 text-sm text-acento hover:underline">Abrir el torneo</Link>}
+        </form>
       )}
+      {filas.length ? <TablaRanking filas={filas} /> : <Vacio>El ranking de {JUEGOS[juego].nombre} se llenará con los resultados del primer torneo.</Vacio>}
     </div>
   );
 }

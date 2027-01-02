@@ -21,6 +21,8 @@ import LocalTime from "@/components/LocalTime";
 import SubmitButton from "@/components/SubmitButton";
 import Logo from "@/components/TeamLogo";
 import Avatar from "@/components/Avatar";
+import TablaRanking from "@/components/TablaRanking";
+import { PUNTOS, tablaTorneo } from "@/lib/ranking";
 import { inscripcionesDe, nombreInscripcion } from "@/lib/datos";
 import { ESTADO_TORNEO, JUEGOS, esJuego, nombreRonda } from "@/lib/labels";
 import type { Match, Registration, Team, Tournament } from "@/lib/types";
@@ -142,6 +144,9 @@ export default async function TorneoPage({ params }: { params: Promise<{ id: str
         <section>
           <h2 className="titulo mb-4">Bracket</h2>
           <Bracket matches={matches} inscripciones={inscripciones} />
+          <h2 className="titulo mt-10 mb-2">Ranking del torneo</h2>
+          <p className="mb-4 text-sm text-suave">{PUNTOS.victoria} puntos por serie ganada y {PUNTOS.titulo} por el título. Estos puntos también suman al <Link href={`/${t.game}/ranking`} className="text-acento hover:underline">ranking de {JUEGOS[t.game].corto}</Link> y al <Link href="/ranking" className="text-acento hover:underline">de toda la comunidad</Link>.</p>
+          <TablaRanking filas={tablaTorneo(matches, inscripciones, t.champion_id)} />
         </section>
       ) : (
         <section className="card p-6">

@@ -500,6 +500,29 @@ export async function fijarResultado(fd: FormData) {
   volver(ruta, "ok", "Resultado fijado.");
 }
 
+/** Conecta, prueba o quita el canal de Discord que recibe los llamados. Solo el dueño. */
+export async function avisoDiscord(que: "guardar" | "probar" | "quitar", url: string, rol: string): Promise<{ error?: string; aviso?: string }> {
+  const supabase = await createClient();
+  if (que === "probar") {
+    const { data: id, error } = await supabase.rpc("test_discord_aviso");
+    if (error) return { error: mensaje(error) };
+    // Discord responde aparte: se espera unos segundos su confirmación.
+    for (let i = 0; i < 8; i++) {
+      await new Promise((ok) => setTimeout(ok, 1000));
+      const { data: estado } = await supabase.rpc("discord_aviso_estado", { p_id: id });
+      if (estado === null || estado === undefined) continue;
+      if (estado >= 200 && estado < 300) return { aviso: "Discord recibió la prueba. Revisa el canal." };
+      if (estado === 401 || estado === 404) return { error: "Ese webhook ya no existe en Discord. Crea otro y pega su enlace." };
+      return { error: "Discord no aceptó el mensaje. Revisa el enlace y el ID del rol." };
+    }
+    return { aviso: "Prueba enviada. Discord está tardando en responder; revisa el canal." };
+  }
+  const { error } = que === "quitar" ? await supabase.rpc("clear_discord_aviso") : await supabase.rpc("set_discord_aviso", { p_url: url.trim(), p_rol: rol });
+  if (error) return { error: error.code === "23514" ? "Revisa los datos: el enlace empieza con https://discord.com/api/webhooks/ y el ID del rol son solo números." : mensaje(error) };
+  revalidatePath("/admin/comunidad");
+  return { aviso: que === "quitar" ? "Se desconectó el canal." : "Guardado. Pulsa Enviar prueba para comprobarlo." };
+}
+
 export async function enviarMensaje(llave: string, cuerpo: string, ayuda = false): Promise<{ error?: string }> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("send_message", { p_match: llave, p_body: cuerpo, p_help: ayuda });

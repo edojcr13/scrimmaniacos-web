@@ -13,10 +13,22 @@ import EnlaceActivo from "./EnlaceActivo";
 export default async function Nav() {
   const [viewer, cuadros] = await Promise.all([getViewer(), getCuadros()]);
 
-  // Equipos que esperan la confirmación de esta persona.
-  const { count: invitaciones } = viewer
-    ? await (await createClient()).from("team_invites").select("team_id", { count: "exact", head: true }).eq("user_id", viewer.user.id)
-    : { count: 0 };
+  // Lo que espera a esta persona: equipos por confirmar, llaves por jugar y, para el staff, llamados.
+  let avisos: { href: string; texto: string; clase: string }[] = [];
+  if (viewer) {
+    const supabase = await createClient();
+    const [{ count: invitaciones }, { data: llaves }, { count: llamados }] = await Promise.all([
+      supabase.from("team_invites").select("team_id", { count: "exact", head: true }).eq("user_id", viewer.user.id),
+      supabase.rpc("my_matches"),
+      viewer.profile.is_admin ? supabase.from("matches").select("id", { count: "exact", head: true }).not("help_at", "is", null) : Promise.resolve({ count: 0 }),
+    ]);
+    const n = llaves?.length ?? 0, cuantos = (x: number, uno: string, varios: string) => (x === 1 ? uno : `${x} ${varios}`);
+    avisos = [
+      ...(llamados ? [{ href: "/admin", texto: cuantos(llamados, "1 llamado", "llamados"), clase: "bg-red-400" }] : []),
+      ...(n ? [{ href: "/mis-llaves", texto: cuantos(n, "1 llave", "llaves"), clase: "bg-sky-300" }] : []),
+      ...(invitaciones ? [{ href: "/perfil#invitaciones", texto: cuantos(invitaciones, "1 invitación", "invitaciones"), clase: "bg-acento" }] : []),
+    ];
+  }
 
   return (
     <header className="sticky top-0 z-20 border-b border-borde bg-fondo/95 backdrop-blur">
@@ -40,12 +52,10 @@ export default async function Nav() {
           {viewer?.profile.is_admin && <EnlaceActivo href="/admin" className="hover:text-texto aria-[current=page]:text-acento">Admin</EnlaceActivo>}
           {viewer?.profile.is_designer && !viewer.profile.is_admin && <EnlaceActivo href="/admin/apariencia" className="hover:text-texto aria-[current=page]:text-acento">Apariencia</EnlaceActivo>}
         </nav>
-        <div className="ml-auto flex items-center gap-3">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
           {viewer ? (
             <>
-              {!!invitaciones && (
-                <Link href="/perfil#invitaciones" className="rounded-full bg-acento px-3 py-1 text-xs font-bold text-black hover:opacity-90">{invitaciones === 1 ? "1 invitación" : `${invitaciones} invitaciones`}</Link>
-              )}
+              {avisos.map((a) => <Link key={a.href} href={a.href} className={`rounded-full px-3 py-1 text-xs font-bold whitespace-nowrap text-black hover:opacity-90 ${a.clase}`}>{a.texto}</Link>)}
               <Link href="/perfil" className="flex items-center gap-2 text-sm hover:text-acento">
                 <Avatar src={viewer.profile.avatar_url} nombre={viewer.profile.display_name} size={28} />
                 <span className="hidden sm:inline">{viewer.profile.display_name}</span>

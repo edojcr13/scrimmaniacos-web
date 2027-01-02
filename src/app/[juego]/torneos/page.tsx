@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient, getViewer } from "@/lib/supabase/server";
+import Banner from "@/components/torneo/Banner";
+import { FORMATOS } from "@/lib/torneos";
 import LocalTime from "@/components/LocalTime";
 import Vacio from "@/components/Vacio";
 import { ESTADO_TORNEO, JUEGOS, esJuego } from "@/lib/labels";
@@ -14,25 +16,28 @@ export default async function TorneosPage({ params }: { params: Promise<{ juego:
   if (!esJuego(juego)) notFound();
   const supabase = await createClient();
   const [{ data }, viewer] = await Promise.all([
-    supabase.from("tournaments").select("*, registrations(count)").eq("game", juego).order("created_at", { ascending: false }),
+    supabase.from("tournaments").select("*, registrations!registrations_tournament_id_fkey(confirmed_at)").eq("game", juego).order("created_at", { ascending: false }),
     getViewer(),
   ]);
-  const torneos = (data ?? []) as (Tournament & { registrations: { count: number }[] })[];
+  const torneos = (data ?? []) as (Tournament & { registrations: { confirmed_at: string | null }[] })[];
   const activos = torneos.filter((t) => t.status !== "finalizado");
   const pasados = torneos.filter((t) => t.status === "finalizado");
 
   const Lista = ({ items }: { items: typeof torneos }) => (
     <div className="grid gap-4 sm:grid-cols-2">
       {items.map((t) => (
-        <Link key={t.id} href={`/torneos/${t.id}`} className="card block p-5 transition hover:border-acento">
+        <Link key={t.id} href={`/torneos/${t.id}`} className="card block overflow-hidden transition hover:border-acento">
+          <Banner t={t} />
+          <div className="p-5">
           <div className="flex items-center gap-2">
             <span className={`text-xs ${t.status === "inscripciones" ? "text-emerald-300" : "text-suave"}`}>{ESTADO_TORNEO[t.status]}</span>
           </div>
           <h3 className="mt-2 text-lg font-semibold">{t.name}</h3>
           <p className="mt-1 text-sm text-suave">
-            {t.mode === "equipos" ? "Equipos" : "Individual"} · Bo{t.best_of} · {t.registrations[0]?.count ?? 0}/{t.max_participants} inscritos
+            {FORMATOS[t.format].nombre}, {t.mode === "equipos" ? "por equipos" : "individual"}, BO{t.best_of}. {t.registrations.filter((r) => r.confirmed_at).length} de {t.max_participants} cupos
           </p>
           {t.starts_at && <p className="mt-1 text-sm text-suave">Inicio: <LocalTime iso={t.starts_at} /></p>}
+          </div>
         </Link>
       ))}
     </div>

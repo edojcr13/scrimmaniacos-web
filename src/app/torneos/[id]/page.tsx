@@ -1,31 +1,24 @@
-import { DiscordCorto } from "@/components/Discord";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient, getViewer } from "@/lib/supabase/server";
-import {
-  cambiarEstadoTorneo,
-  eliminarTorneo,
-  generarBracket,
-  inscribirse,
-  programarPartida,
-  reportarResultado,
-  responderResultado,
-  retirarInscripcion,
-} from "@/app/acciones";
-import Bracket from "@/components/Bracket";
-import DateTimeInput from "@/components/DateTimeInput";
+import { cambiarEstadoTorneo, eliminarTorneo, inscribirse, moverTorneo, retirarInscripcion } from "@/app/acciones";
+import Avatar from "@/components/Avatar";
+import { Llave } from "@/components/Bracket";
+import { DiscordCorto } from "@/components/Discord";
 import GameBadge from "@/components/GameBadge";
 import MarcoJuego from "@/components/MarcoJuego";
 import LocalTime from "@/components/LocalTime";
 import SubmitButton from "@/components/SubmitButton";
-import Logo from "@/components/TeamLogo";
-import Avatar from "@/components/Avatar";
 import TablaRanking from "@/components/TablaRanking";
-import { PUNTOS, tablaTorneo } from "@/lib/ranking";
+import Logo from "@/components/TeamLogo";
+import Banner from "@/components/torneo/Banner";
+import Fases from "@/components/torneo/Fases";
 import { inscripcionesDe, nombreInscripcion } from "@/lib/datos";
-import { ESTADO_TORNEO, JUEGOS, esJuego, nombreRonda } from "@/lib/labels";
-import type { Match, Registration, Team, Tournament } from "@/lib/types";
+import { ESTADO_TORNEO, JUEGOS, esJuego } from "@/lib/labels";
+import { PUNTOS, tablaTorneo } from "@/lib/ranking";
+import { FORMATOS, MINIMO_EQUIPO, detalleFormato, nombreEtapa } from "@/lib/torneos";
+import type { Match, Posicion, Registration, Team, Tournament } from "@/lib/types";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -37,11 +30,13 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 export default async function TorneoPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createClient();
-  const [{ data: torneo }, viewer, inscripciones, { data: partidas }] = await Promise.all([
+  await supabase.rpc("confirm_due");
+  const [{ data: torneo }, viewer, inscripciones, { data: partidas }, { data: posiciones }] = await Promise.all([
     supabase.from("tournaments").select("*").eq("id", id).maybeSingle(),
     getViewer(),
     inscripcionesDe(supabase, id),
     supabase.from("matches").select("*").eq("tournament_id", id).order("round").order("position"),
+    supabase.rpc("standings", { p_tournament: id }),
   ]);
   if (!torneo || !esJuego(torneo.game)) notFound();
   const t = torneo as Tournament;
@@ -49,199 +44,155 @@ export default async function TorneoPage({ params }: { params: Promise<{ id: str
   const porId = new Map(inscripciones.map((r) => [r.id, r]));
   const yo = viewer?.user.id;
   const esAdmin = !!viewer?.profile.is_admin;
+  const abierto = t.status === "inscripciones" || t.status === "borrador";
+  const firmes = inscripciones.filter((r) => r.confirmed_at), previas = inscripciones.filter((r) => !r.confirmed_at);
 
-  // ¿Qué inscripciones representa el usuario? (su inscripción individual o la de su equipo como capitán)
-  const representa = (r: Registration | undefined) => !!r && !!yo && (r.player_id === yo || r.team?.captain_id === yo);
-  const misInscripciones = inscripciones.filter(representa);
-
-  let equiposCapitan: Pick<Team, "id" | "name" | "tag">[] = [];
-  if (yo && t.mode === "equipos" && t.status === "inscripciones") {
-    const { data } = await supabase.from("teams").select("id, name, tag").eq("captain_id", yo).eq("game", t.game);
-    equiposCapitan = data ?? [];
-  }
-
-  const totalRondas = matches.length ? Math.max(...matches.map((m) => m.round)) : 0;
-  const listas = matches.filter((m) => m.a_id && m.b_id && m.status !== "confirmado");
-  const misPartidas = listas.filter((m) => representa(porId.get(m.a_id!)) || representa(porId.get(m.b_id!)));
-  const paraAdmin = listas.filter((m) => m.status === "disputa" || m.status === "reportado");
+  // Equipo de este juego que dirijo, como capitán o subcapitán.
+  const { data: dirijo } = yo && t.mode === "equipos"
+    ? await supabase.from("team_members").select("team:teams(id, name, tag)").eq("user_id", yo).eq("game", t.game).in("role", ["capitan", "subcapitan"]).maybeSingle()
+    : { data: null };
+  const equipo = (dirijo as unknown as { team: Pick<Team, "id" | "name" | "tag"> } | null)?.team;
+  const mia = inscripciones.find((r) => (yo && r.player_id === yo) || (equipo && r.team_id === equipo.id));
+  const mias = new Set(mia ? [mia.id] : []);
+  const misLlaves = matches.filter((m) => m.a_id && m.b_id && m.status !== "confirmado" && (mias.has(m.a_id) || mias.has(m.b_id)));
   const campeon = t.champion_id ? porId.get(t.champion_id) : undefined;
-  const lleno = inscripciones.length >= t.max_participants;
-  const victorias = Math.floor(t.best_of / 2) + 1;
+  const detalle = detalleFormato(t);
+
+  const porJugar = matches.filter((m) => m.status !== "confirmado");
+  const revisar = porJugar.filter((m) => m.help_at || m.status === "disputa");
+  const faltaFase = t.status === "en_curso" && !porJugar.length && (t.format === "suizo" || (t.format === "grupos" && !matches.some((m) => m.bracket === "w")));
+  const sinResultados = !matches.some((m) => m.a_id && m.b_id && (m.status !== "pendiente" || m.score_a !== null));
+
+  const mover = (que: string, texto: string, confirmar: string, clase = "btn-primario") => (
+    <form action={moverTorneo}>
+      <input type="hidden" name="tournament_id" value={t.id} /><input type="hidden" name="que" value={que} />
+      <SubmitButton className={clase} confirmar={confirmar}>{texto}</SubmitButton>
+    </form>
+  );
 
   return (
     <MarcoJuego juego={t.game} activo="torneos">
     <div className="space-y-8">
-      <header className="card p-6">
-        <div className="flex flex-wrap items-center gap-2">
-          <GameBadge game={t.game} />
-          <span className="text-xs text-suave">{ESTADO_TORNEO[t.status]}</span>
-        </div>
-        <h1 className="titulo mt-2">{t.name}</h1>
-        <p className="mt-2 text-sm text-suave">
-          {JUEGOS[t.game].nombre} · {t.mode === "equipos" ? "Por equipos" : "Individual"} · Eliminación simple · Bo{t.best_of} ·{" "}
-          {inscripciones.length}/{t.max_participants} inscritos
-        </p>
-        {t.starts_at && <p className="mt-1 text-sm">Inicio: <LocalTime iso={t.starts_at} /></p>}
-        {campeon && (
-          <p className="mt-4 inline-flex items-center gap-2 rounded-lg bg-acento/15 px-4 py-2 font-semibold text-acento">
-            🏆 Campeón: {nombreInscripcion(campeon)}
+      <header className="card overflow-hidden">
+        <Banner t={t} />
+        <div className="p-6">
+          <div className="flex flex-wrap items-center gap-2">
+            <GameBadge game={t.game} />
+            <span className="text-sm text-suave">{ESTADO_TORNEO[t.status]}</span>
+          </div>
+          <h1 className="titulo mt-2 wrap-anywhere">{t.name}</h1>
+          <p className="mt-2 text-sm">{FORMATOS[t.format].nombre}{detalle && `: ${detalle}`}</p>
+          <p className="mt-1 text-sm text-suave">{FORMATOS[t.format].texto}</p>
+          <p className="mt-3 text-sm text-suave">
+            {t.mode === "equipos" ? "Por equipos" : "Individual"}, llaves a BO{t.best_of}, {firmes.length} de {t.max_participants} cupos{abierto && previas.length > 0 && ` y ${previas.length === 1 ? "1 preinscrito" : `${previas.length} preinscritos`}`}
           </p>
-        )}
+          {t.starts_at && <p className="mt-1 text-sm">Inicio: <LocalTime iso={t.starts_at} /></p>}
+          {campeon && <p className="mt-4 inline-flex items-center gap-2 rounded-lg bg-acento/15 px-4 py-2 font-semibold text-acento">🏆 Campeón: {nombreInscripcion(campeon)}</p>}
+        </div>
       </header>
 
-      {t.status !== "finalizado" && <DiscordCorto>Los avisos del torneo y la coordinación de las partidas van por nuestro Discord oficial.</DiscordCorto>}
+      {misLlaves.length > 0 && (
+        <section className="card border-acento/60 p-6">
+          <h2 className="font-semibold">{misLlaves.length === 1 ? "Tu llave por jugar" : "Tus llaves por jugar"}</h2>
+          <p className="mt-1 mb-4 text-sm text-suave">Ábrela para hablar con tu rival{t.captains_manage ? " y poner los resultados" : ""}.</p>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {misLlaves.map((m) => <div key={m.id}><p className="mb-1 text-sm text-suave">{nombreEtapa(m, matches, t.format)}</p><Llave m={m} porId={porId} mias={mias} /></div>)}
+          </div>
+        </section>
+      )}
 
       {t.status === "inscripciones" && (
         <section className="card p-6">
           <h2 className="mb-3 font-semibold">Inscripción</h2>
           {!viewer ? (
             <Link href={`/login?next=/torneos/${t.id}`} className="btn-primario">Entra para inscribirte</Link>
-          ) : misInscripciones.length ? (
-            <div className="flex flex-wrap items-center gap-3 text-sm">
-              <span className="text-emerald-300">✓ Inscrito como {nombreInscripcion(misInscripciones[0])}</span>
+          ) : mia ? (
+            <div className="space-y-3 text-sm">
+              {mia.confirmed_at ? <p className="text-emerald-300">✓ Inscripción formalizada: {nombreInscripcion(mia)}</p> : <Falta r={mia} t={t} lleno={firmes.length >= t.max_participants} />}
               <form action={retirarInscripcion}>
-                <input type="hidden" name="tournament_id" value={t.id} />
-                <input type="hidden" name="registration_id" value={misInscripciones[0].id} />
-                <SubmitButton className="btn-peligro px-3 py-1 text-xs" confirmar="¿Retirar la inscripción?">Retirar inscripción</SubmitButton>
+                <input type="hidden" name="tournament_id" value={t.id} /><input type="hidden" name="registration_id" value={mia.id} />
+                <SubmitButton className="btn-peligro px-3 py-1.5 text-xs" confirmar="¿Retirar la inscripción?">Retirar inscripción</SubmitButton>
               </form>
             </div>
-          ) : lleno ? (
-            <p className="text-sm text-suave">Cupos completos.</p>
-          ) : t.mode === "individual" ? (
+          ) : t.mode === "individual" || equipo ? (
             <form action={inscribirse}>
-              <input type="hidden" name="tournament_id" value={t.id} />
-              <SubmitButton>Inscribirme</SubmitButton>
-            </form>
-          ) : equiposCapitan.length ? (
-            <form action={inscribirse} className="flex flex-wrap gap-3">
-              <input type="hidden" name="tournament_id" value={t.id} />
-              <select name="team_id" className="input w-auto">
-                {equiposCapitan.map((e) => <option key={e.id} value={e.id}>[{e.tag}] {e.name}</option>)}
-              </select>
-              <SubmitButton>Inscribir equipo</SubmitButton>
+              <input type="hidden" name="tournament_id" value={t.id} />{equipo && <input type="hidden" name="team_id" value={equipo.id} />}
+              <SubmitButton>{equipo && t.mode === "equipos" ? `Inscribir a ${equipo.name}` : "Inscribirme"}</SubmitButton>
+              <p className="mt-3 text-sm text-suave">
+                {t.mode === "equipos" && t.game !== "champions" && `Si aún no tienen ${MINIMO_EQUIPO} jugadores confirmados, quedan preinscritos y se formaliza sola cuando los completen. `}
+                {firmes.length >= t.max_participants && "Los cupos están completos: quedarías en espera por si alguien se retira."}
+              </p>
             </form>
           ) : (
             <p className="text-sm text-suave">
-              Solo el capitán de un equipo de {JUEGOS[t.game].corto} puede inscribirlo.{" "}
-              <Link href={`/equipos/nuevo?juego=${t.game}`} className="text-acento hover:underline">Crear equipo</Link>
+              Inscribe el capitán o el subcapitán de un equipo de {JUEGOS[t.game].corto}. <Link href={`/equipos/nuevo?juego=${t.game}`} className="text-acento hover:underline">Crear equipo</Link>
             </p>
           )}
         </section>
       )}
 
-      {misPartidas.length > 0 && (
-        <section className="card border-acento/40 p-6">
-          <h2 className="mb-4 font-semibold">Tus partidas pendientes</h2>
-          <div className="space-y-4">
-            {misPartidas.map((m) => (
-              <PartidaPropia key={m.id} m={m} t={t} porId={porId} yo={yo!} victorias={victorias} ronda={nombreRonda(m.round, totalRondas)} />
-            ))}
-          </div>
+      {t.status !== "finalizado" && <DiscordCorto>Los avisos del torneo van por nuestro Discord oficial.</DiscordCorto>}
+
+      {(t.description || t.rules) && (
+        <section className="grid gap-4 md:grid-cols-2">
+          {t.description && <div className="card p-6"><h2 className="mb-2 font-semibold">Información</h2><p className="text-sm whitespace-pre-line text-suave wrap-anywhere">{t.description}</p></div>}
+          {t.rules && <div className="card p-6"><h2 className="mb-2 font-semibold">Reglas</h2><p className="text-sm whitespace-pre-line text-suave wrap-anywhere">{t.rules}</p></div>}
         </section>
       )}
 
       {matches.length > 0 ? (
-        <section>
-          <h2 className="titulo mb-4">Bracket</h2>
-          <Bracket matches={matches} inscripciones={inscripciones} />
-          <h2 className="titulo mt-10 mb-2">Ranking del torneo</h2>
-          <p className="mb-4 text-sm text-suave">{PUNTOS.victoria} puntos por serie ganada y {PUNTOS.titulo} por el título. Estos puntos también suman al <Link href={`/${t.game}/ranking`} className="text-acento hover:underline">ranking de {JUEGOS[t.game].corto}</Link> y al <Link href="/ranking" className="text-acento hover:underline">de toda la comunidad</Link>.</p>
-          <TablaRanking filas={tablaTorneo(matches, inscripciones, t.champion_id)} />
-        </section>
+        <>
+          <section>
+            <h2 className="titulo mb-4">{t.format === "simple" ? "Llaves" : t.format === "doble" ? "Llaves" : "Posiciones y llaves"}</h2>
+            <Fases t={t} matches={matches} porId={porId} mias={mias} tabla={(posiciones ?? []) as Posicion[]} />
+          </section>
+          <section>
+            <h2 className="titulo mb-2">Ranking del torneo</h2>
+            <p className="mb-4 text-sm text-suave">{PUNTOS.victoria} puntos por llave ganada y {PUNTOS.titulo} por el título. También suman al <Link href={`/${t.game}/ranking`} className="text-acento hover:underline">ranking de {JUEGOS[t.game].corto}</Link> y al <Link href="/ranking" className="text-acento hover:underline">de toda la comunidad</Link>.</p>
+            <TablaRanking filas={tablaTorneo(matches, firmes, t.champion_id)} />
+          </section>
+        </>
       ) : (
         <section className="card p-6">
-          <h2 className="mb-4 font-semibold">Inscritos ({inscripciones.length})</h2>
-          {inscripciones.length ? (
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {inscripciones.map((r) => (
-                <li key={r.id} className="flex items-center gap-3 text-sm">
-                  {r.team ? <Logo equipo={r.team} size={32} /> : <Avatar src={r.player?.avatar_url ?? null} nombre={nombreInscripcion(r)} size={32} />}
-                  <Link href={r.team ? `/equipos/${r.team.id}` : `/jugadores/${r.player?.id}`} className="hover:text-acento">
-                    {nombreInscripcion(r)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-suave">Aún no hay inscritos.</p>
-          )}
-          {t.status === "inscripciones" && (
-            <p className="mt-4 text-xs text-suave">Cuando cierren las inscripciones se hará el sorteo aleatorio del bracket.</p>
-          )}
-        </section>
-      )}
-
-      {(t.description || t.rules) && (
-        <section className="grid gap-4 md:grid-cols-2">
-          {t.description && (
-            <div className="card p-6">
-              <h2 className="mb-2 font-semibold">Información</h2>
-              <p className="text-sm whitespace-pre-line text-suave">{t.description}</p>
+          <h2 className="mb-4 font-semibold">Inscritos ({firmes.length})</h2>
+          {firmes.length ? <Lista items={firmes} /> : <p className="text-sm text-suave">Aún no hay inscripciones formalizadas.</p>}
+          {previas.length > 0 && (
+            <div className="mt-6 border-t border-borde pt-5">
+              <h3 className="mb-4 font-semibold">Preinscritos ({previas.length})</h3>
+              <Lista items={previas} nota={(r) => (r.team ? `${r.team.team_members?.[0]?.count ?? 0} de ${MINIMO_EQUIPO} jugadores` : "En espera de cupo")} />
             </div>
           )}
-          {t.rules && (
-            <div className="card p-6">
-              <h2 className="mb-2 font-semibold">Reglamento</h2>
-              <p className="text-sm whitespace-pre-line text-suave">{t.rules}</p>
-            </div>
-          )}
+          <p className="mt-5 text-sm text-suave">Cuando la administración haga el sorteo, los cruces aparecerán aquí para todos.</p>
         </section>
       )}
 
       {esAdmin && (
-        <section className="card border-violeta/50 p-6">
-          <h2 className="mb-4 font-semibold text-violet-300">Panel de administración</h2>
-          <div className="flex flex-wrap gap-3">
-            {(t.status === "inscripciones" || t.status === "borrador") && (
-              <form action={generarBracket}>
-                <input type="hidden" name="tournament_id" value={t.id} />
-                <SubmitButton confirmar={`Se cerrarán las inscripciones y se sorteará el bracket con ${inscripciones.length} participantes. ¿Continuar?`}>
-                  Cerrar inscripciones y sortear bracket
-                </SubmitButton>
-              </form>
-            )}
-            {(t.status === "inscripciones" || t.status === "borrador") && (
-              <form action={cambiarEstadoTorneo}>
-                <input type="hidden" name="tournament_id" value={t.id} />
-                <input type="hidden" name="status" value={t.status === "borrador" ? "inscripciones" : "borrador"} />
-                <SubmitButton className="btn-secundario">{t.status === "borrador" ? "Publicar (abrir inscripciones)" : "Ocultar (pasar a borrador)"}</SubmitButton>
-              </form>
-            )}
-            <Link href={`/torneos/${t.id}/editar`} className="btn-secundario">Editar torneo</Link>
-            <form action={eliminarTorneo}>
-              <input type="hidden" name="game" value={t.game} />
-              <input type="hidden" name="tournament_id" value={t.id} />
-              <SubmitButton className="btn-peligro" confirmar="Se borrará el torneo con todas sus partidas. ¿Seguro?">Eliminar torneo</SubmitButton>
-            </form>
-          </div>
-
-          {listas.length > 0 && (
-            <div className="mt-6 space-y-4">
-              <h3 className="text-sm font-semibold">Partidas en juego {paraAdmin.length > 0 && <span className="text-red-300">· {paraAdmin.length} requieren revisión</span>}</h3>
-              {[...paraAdmin, ...listas.filter((m) => !paraAdmin.includes(m))].map((m) => (
-                <div key={m.id} className="rounded-lg bg-fondo p-4 text-sm">
-                  <p className="mb-2">
-                    <span className="text-suave">{nombreRonda(m.round, totalRondas)}:</span> {nombreInscripcion(porId.get(m.a_id!))} vs {nombreInscripcion(porId.get(m.b_id!))}
-                    {m.status !== "pendiente" && (
-                      <span className={m.status === "disputa" ? "text-red-300" : "text-sky-300"}>
-                        {" "}· {m.status === "disputa" ? "En disputa" : "Reportado"} {m.score_a}-{m.score_b}
-                      </span>
-                    )}
-                    {m.evidence_url && <> · <a href={m.evidence_url} target="_blank" rel="noreferrer" className="text-acento underline">ver evidencia</a></>}
-                  </p>
-                  <div className="flex flex-wrap gap-3">
-                    <FormResultado m={m} t={t} victorias={victorias} boton="Fijar resultado (admin)" />
-                    <form action={programarPartida} className="flex items-center gap-2">
-                      <input type="hidden" name="tournament_id" value={t.id} />
-                      <input type="hidden" name="match_id" value={m.id} />
-                      <div className="w-52"><DateTimeInput name="scheduled_at" /></div>
-                      <SubmitButton className="btn-secundario px-3 py-1 text-xs">Programar</SubmitButton>
-                    </form>
-                  </div>
-                </div>
-              ))}
+        <section className="card border-violeta/60 p-6">
+          <h2 className="mb-4 font-semibold text-violet-300">Administrar el torneo</h2>
+          {revisar.length > 0 && (
+            <div className="mb-6">
+              <h3 className="mb-3 text-sm font-semibold text-red-300">{revisar.length === 1 ? "1 llave te necesita" : `${revisar.length} llaves te necesitan`}</h3>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{revisar.map((m) => <Llave key={m.id} m={m} porId={porId} mias={new Set()} />)}</div>
             </div>
           )}
+          {faltaFase && <p className="mb-4 text-sm">{t.format === "suizo" ? "Terminó la ronda. Revisa los resultados y sortea la siguiente." : "Terminaron los grupos. Revisa las tablas y arma las llaves finales."}</p>}
+          <div className="flex flex-wrap gap-3">
+            {abierto && mover("sortear", "Cerrar inscripciones y sortear", `Se cerrarán las inscripciones y se publicará el sorteo con ${firmes.length} participantes.${previas.length ? ` Quedan fuera ${previas.length} preinscritos sin formalizar.` : ""} ¿Continuar?`)}
+            {faltaFase && (t.format === "suizo" ? mover("seguir", "Sortear la siguiente ronda", "Ya no se podrán corregir los resultados de la ronda anterior. ¿Continuar?") : mover("seguir", "Armar las llaves finales", "Ya no se podrán corregir los resultados de los grupos. ¿Continuar?"))}
+            {t.status === "borrador" || (abierto && !matches.length) ? (
+              <form action={cambiarEstadoTorneo}>
+                <input type="hidden" name="tournament_id" value={t.id} /><input type="hidden" name="status" value={t.status === "borrador" ? "inscripciones" : "borrador"} />
+                <SubmitButton className="btn-secundario">{t.status === "borrador" ? "Publicar y abrir inscripciones" : "Ocultar (pasar a borrador)"}</SubmitButton>
+              </form>
+            ) : null}
+            {t.status === "en_curso" && sinResultados && mover("deshacer", "Deshacer el sorteo", "Se borran los cruces y se reabren las inscripciones. ¿Continuar?", "btn-secundario")}
+            <Link href={`/torneos/${t.id}/editar`} className="btn-secundario">Editar torneo</Link>
+            <form action={eliminarTorneo}>
+              <input type="hidden" name="game" value={t.game} /><input type="hidden" name="tournament_id" value={t.id} />
+              <SubmitButton className="btn-peligro" confirmar="Se borrará el torneo con sus llaves, capturas y puntos del ranking. ¿Seguro?">Eliminar torneo</SubmitButton>
+            </form>
+          </div>
+          {matches.length > 0 && <p className="mt-4 text-sm text-suave">Para poner un resultado, corregirlo o programar la hora, abre la llave.</p>}
         </section>
       )}
     </div>
@@ -249,86 +200,33 @@ export default async function TorneoPage({ params }: { params: Promise<{ id: str
   );
 }
 
-function PartidaPropia({
-  m, t, porId, yo, victorias, ronda,
-}: {
-  m: Match; t: Tournament; porId: Map<string, Registration>; yo: string; victorias: number; ronda: string;
-}) {
-  const a = porId.get(m.a_id!);
-  const b = porId.get(m.b_id!);
-  const reportoA = !!m.reported_by && (a?.player_id === m.reported_by || a?.team?.captain_id === m.reported_by);
-  const yoSoyA = a?.player_id === yo || a?.team?.captain_id === yo;
-  const meTocaResponder = m.status === "reportado" && reportoA !== yoSoyA;
-
+function Falta({ r, t, lleno }: { r: Registration; t: Tournament; lleno: boolean }) {
+  const n = r.team?.team_members?.[0]?.count ?? 0, falta = MINIMO_EQUIPO - n;
+  const incompleto = !!r.team && t.game !== "champions" && falta > 0;
   return (
-    <div className="rounded-lg bg-fondo p-4 text-sm">
-      <p className="font-semibold">
-        <span className="text-suave">{ronda}:</span> {nombreInscripcion(a)} vs {nombreInscripcion(b)}
+    <div className="rounded-lg border border-sky-400/40 bg-sky-400/10 p-4">
+      <p className="font-semibold text-sky-300">{nombreInscripcion(r)} está preinscrito</p>
+      <p className="mt-1">
+        {incompleto ? <>{falta === 1 ? "Falta 1 jugador confirmado" : `Faltan ${falta} jugadores confirmados`} para formalizar la inscripción (van {n} de {MINIMO_EQUIPO}). <Link href={`/equipos/${r.team!.id}`} className="text-acento hover:underline">Agregar jugadores</Link></>
+          : lleno ? "Los cupos están completos. Entra solo si alguien se retira." : "Se formalizará en un momento."}
       </p>
-      {m.scheduled_at && <p className="text-xs text-suave">Programada: <LocalTime iso={m.scheduled_at} /></p>}
-
-      {m.status === "pendiente" && (
-        <div className="mt-3">
-          <p className="mb-2 text-xs text-suave">Al terminar, reporta el marcador. El rival deberá confirmarlo.</p>
-          <FormResultado m={m} t={t} victorias={victorias} boton="Reportar resultado" />
-        </div>
-      )}
-
-      {m.status === "reportado" && meTocaResponder && (
-        <div className="mt-3 space-y-2">
-          <p>
-            El rival reportó: <strong>{nombreInscripcion(a)} {m.score_a} – {m.score_b} {nombreInscripcion(b)}</strong>
-            {m.evidence_url && <> · <a href={m.evidence_url} target="_blank" rel="noreferrer" className="text-acento underline">ver evidencia</a></>}
-          </p>
-          <div className="flex gap-2">
-            <Respuesta m={m} t={t} acepta />
-            <Respuesta m={m} t={t} acepta={false} />
-          </div>
-        </div>
-      )}
-
-      {m.status === "reportado" && !meTocaResponder && (
-        <p className="mt-2 text-sky-300">Reportaste {m.score_a}–{m.score_b}. Esperando que el rival confirme.</p>
-      )}
-
-      {m.status === "disputa" && (
-        <div className="mt-2 space-y-2">
-          <p className="text-red-300">Resultado en disputa. Un administrador lo revisará; también pueden corregir el reporte si se pusieron de acuerdo.</p>
-          <FormResultado m={m} t={t} victorias={victorias} boton="Volver a reportar" />
-        </div>
-      )}
+      {incompleto && <p className="mt-1 text-suave">Mientras tanto no ocupan un cupo.</p>}
     </div>
   );
 }
 
-function FormResultado({ m, t, victorias, boton }: { m: Match; t: Tournament; victorias: number; boton: string }) {
-  const opciones = Array.from({ length: victorias + 1 }, (_, i) => i);
+function Lista({ items, nota }: { items: Registration[]; nota?: (r: Registration) => string }) {
   return (
-    <form action={reportarResultado} className="flex flex-wrap items-center gap-2">
-      <input type="hidden" name="tournament_id" value={t.id} />
-      <input type="hidden" name="match_id" value={m.id} />
-      <select name="score_a" className="input w-16" defaultValue={m.score_a ?? undefined} aria-label="Victorias del primero">
-        {opciones.map((n) => <option key={n}>{n}</option>)}
-      </select>
-      <span>–</span>
-      <select name="score_b" className="input w-16" defaultValue={m.score_b ?? undefined} aria-label="Victorias del segundo">
-        {opciones.map((n) => <option key={n}>{n}</option>)}
-      </select>
-      <input name="evidence_url" type="url" className="input w-56" placeholder="Enlace a captura (opcional)" />
-      <SubmitButton className="btn-primario px-3 py-1.5 text-xs">{boton}</SubmitButton>
-    </form>
-  );
-}
-
-function Respuesta({ m, t, acepta }: { m: Match; t: Tournament; acepta: boolean }) {
-  return (
-    <form action={responderResultado}>
-      <input type="hidden" name="tournament_id" value={t.id} />
-      <input type="hidden" name="match_id" value={m.id} />
-      <input type="hidden" name="accept" value={acepta ? "si" : "no"} />
-      <SubmitButton className={acepta ? "btn-primario px-3 py-1.5 text-xs" : "btn-peligro px-3 py-1.5 text-xs"} confirmar={acepta ? undefined : "¿Abrir una disputa? Un administrador revisará el resultado."}>
-        {acepta ? "Confirmar" : "Disputar"}
-      </SubmitButton>
-    </form>
+    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {items.map((r) => (
+        <li key={r.id} className="flex min-w-0 items-center gap-3 text-sm">
+          {r.team ? <Logo equipo={r.team} size={32} /> : <Avatar src={r.player?.avatar_url ?? null} nombre={nombreInscripcion(r)} size={32} />}
+          <div className="min-w-0">
+            <Link href={r.team ? `/equipos/${r.team.id}` : `/jugadores/${r.player?.id}`} className="block truncate hover:text-acento">{nombreInscripcion(r)}</Link>
+            {nota && <p className="text-xs text-suave">{nota(r)}</p>}
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }

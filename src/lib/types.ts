@@ -65,14 +65,27 @@ export type Tournament = {
   status: "borrador" | "inscripciones" | "en_curso" | "finalizado";
   champion_id: string | null;
   created_at: string;
+  format: Formato;
+  swiss_rounds: number | null;
+  groups: number | null;
+  qualify: number | null;
+  captains_manage: boolean;
+  require_proof: boolean;
+  confirm_minutes: number;
+  banner_path: string | null;
+  banner_poster: string | null;
 };
+export type Formato = "simple" | "doble" | "liga" | "suizo" | "grupos";
 
 export type Registration = {
   id: string;
   tournament_id: string;
   team_id: string | null;
   player_id: string | null;
-  team: Pick<Team, "id" | "name" | "tag" | "logo_url" | "captain_id"> | null;
+  /** Vacío mientras está preinscrito. */
+  confirmed_at: string | null;
+  group_no: number | null;
+  team: (Pick<Team, "id" | "name" | "tag" | "logo_url" | "captain_id"> & { team_members?: { count: number }[] }) | null;
   player: Pick<Profile, "id" | "display_name" | "avatar_url"> | null;
 };
 
@@ -88,9 +101,21 @@ export type Match = {
   winner_id: string | null;
   status: "pendiente" | "reportado" | "disputa" | "confirmado";
   reported_by: string | null;
-  evidence_url: string | null;
   scheduled_at: string | null;
+  updated_at: string;
+  /** w: ganadores o eliminación simple; l: perdedores; f: gran final. */
+  bracket: "w" | "l" | "f" | "liga" | "grupo" | "suizo";
+  group_no: number | null;
+  a_bye: boolean;
+  b_bye: boolean;
+  reported_side: "a" | "b" | null;
+  reported_at: string | null;
+  help_at: string | null;
 };
+/** Una ronda jugada dentro de una llave. */
+export type MatchGame = { match_id: string; n: number; winner: "a" | "b"; image: string | null; side: "a" | "b" | null };
+export type Posicion = { reg_id: string; group_no: number | null; jugadas: number; ganadas: number; perdidas: number; favor: number; contra: number; desempate: number; pos: number };
+export type MiLlave = { match_id: string; torneo: string; game: Juego; rival: string; estado: Match["status"]; turno: boolean; scheduled_at: string | null };
 
 export type Scrim = {
   id: string;

@@ -9,6 +9,9 @@ import type { Tournament } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Administración" };
 
+type Quien = { team: { name: string } | null; player: { display_name: string } | null } | null;
+const quien = (q: Quien) => q?.team?.name ?? q?.player?.display_name ?? "Retirado";
+
 export default async function AdminPage() {
   const viewer = await getViewer();
   if (!viewer) redirect("/login?next=/admin");
@@ -17,10 +20,10 @@ export default async function AdminPage() {
   const supabase = await createClient();
   const [{ data: torneos }, { data: pendientes }] = await Promise.all([
     supabase.from("tournaments").select("*").neq("status", "finalizado").order("created_at", { ascending: false }),
-    supabase.from("matches").select("id, status, tournament:tournaments(id, name)").in("status", ["disputa", "reportado"]),
+    supabase.from("matches").select("id, status, help_at, tournament:tournaments!matches_tournament_id_fkey(id, name), a:registrations!matches_a_id_fkey(team:teams(name), player:profiles!registrations_player_id_fkey(display_name)), b:registrations!matches_b_id_fkey(team:teams(name), player:profiles!registrations_player_id_fkey(display_name))").or("status.in.(disputa,reportado),help_at.not.is.null").order("help_at", { nullsFirst: false }),
   ]);
-  const revisar = (pendientes ?? []) as unknown as { id: string; status: string; tournament: { id: string; name: string } }[];
-  const disputas = revisar.filter((m) => m.status === "disputa");
+  const revisar = (pendientes ?? []) as unknown as { id: string; status: string; help_at: string | null; tournament: { id: string; name: string }; a: Quien; b: Quien }[];
+  const disputas = revisar.filter((m) => m.status === "disputa" || m.help_at);
 
   return (
     <div className="space-y-8">
@@ -38,18 +41,18 @@ export default async function AdminPage() {
       </div>
 
       <section>
-        <h2 className="mb-3 font-semibold">Disputas abiertas ({disputas.length})</h2>
+        <h2 className="mb-3 font-semibold">Llaves que necesitan ayuda ({disputas.length})</h2>
         {disputas.length ? (
           <ul className="card divide-y divide-borde text-sm">
             {disputas.map((m) => (
               <li key={m.id} className="flex items-center justify-between px-4 py-3">
-                <span>{m.tournament.name}</span>
-                <Link href={`/torneos/${m.tournament.id}`} className="text-acento hover:underline">Resolver</Link>
+                <span className="min-w-0"><span className="block font-semibold wrap-anywhere">{quien(m.a)} contra {quien(m.b)}</span><span className="block text-suave">{m.tournament.name}, {m.status === "disputa" ? "resultado en disputa" : "llamaron a la administración"}</span></span>
+                <Link href={`/llaves/${m.id}`} className="shrink-0 pl-4 text-acento hover:underline">Abrir llave</Link>
               </li>
             ))}
           </ul>
         ) : (
-          <Vacio>No hay disputas. 🎉</Vacio>
+          <Vacio>Nadie necesita ayuda ahora.</Vacio>
         )}
         {revisar.length > disputas.length && (
           <p className="mt-2 text-xs text-suave">{revisar.length - disputas.length} resultados esperan la confirmación del rival.</p>

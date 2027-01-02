@@ -21,7 +21,7 @@ export default async function RankingPage({ params, searchParams }: { params: Pr
   const t = torneos.find((x) => x.id === torneo);
 
   const filas = t
-    ? await Promise.all([supabase.from("matches").select("*").eq("tournament_id", t.id), inscripcionesDe(supabase, t.id)]).then(([m, i]) => tablaTorneo((m.data ?? []) as Match[], i, t.champion_id))
+    ? await Promise.all([supabase.from("matches").select("*").eq("tournament_id", t.id), inscripcionesDe(supabase, t.id)]).then(([m, i]) => tablaTorneo((m.data ?? []) as Match[], i.filter((r) => r.confirmed_at), t.champion_id))
     : await getRanking({ juego });
 
   return (
